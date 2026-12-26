@@ -1,5 +1,7 @@
 # tauWAVE
 
+[0.1.0 Alpha 1](RELEASE_NOTES.md) is a testing preview.
+
 **Wide-area Access and Virtualization Engine**
 
 The standalone `tau_wave_vnet` library assigns stable dual-stack addresses, isolates accounts with overlapping addresses, and checks device and subnet permissions for packet switching and node egress. Use `<tau/wave/vnet/addressing.hpp>` and `<tau/wave/vnet/switch.hpp>`. The [optional peer adapter](include/tau/wave/peer_path.hpp) uses PACE and [tauTIDE](https://github.com/tauCloud/tauTIDE) datagrams in integrated builds.
@@ -18,8 +20,8 @@ Use Xmake 3, a C++23 compiler and sibling [tauFIN](https://github.com/tauCloud/t
 xmake f -m debug -y
 xmake build -a
 xmake test
-xmake run tauwave check -c examples/client.toml
-xmake run tauwave run -c examples/client.toml
+xmake run tauwave check -c "$PWD"/examples/client.toml
+xmake run tauwave run -c "$PWD"/examples/client.toml
 ```
 
 Use `--tunnels=enabled --port_dir=../tauPORT` for native and frp tunnels. The default build has no PORT dependency. Use `tauwave --help` for device enrollment, VNet, credential generation and offline usage management. Existing EDGE access configurations work without renaming fields. Separate gateway-specific listeners before running a standalone WAVE profile.
