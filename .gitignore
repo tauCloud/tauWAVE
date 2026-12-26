@@ -1,0 +1,15 @@
+# xmake
+build/
+.xmake/
+vsxmake*/
+compile_commands.json
+.cache/
+
+# editors
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# standalone tau_tun builds (CI and fuzzing)
+build-*/
