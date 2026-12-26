@@ -4,17 +4,25 @@
 
 The standalone `tau_wave_vnet` library assigns stable dual-stack addresses, isolates accounts with overlapping addresses, and checks device and subnet permissions for packet switching and node egress. Use `<tau/wave/vnet/addressing.hpp>` and `<tau/wave/vnet/switch.hpp>`. The [optional peer adapter](include/tau/wave/peer_path.hpp) uses PACE and [tauTIDE](https://github.com/tauCloud/tauTIDE) datagrams in integrated builds.
 
-Proxy and VPN client/server orchestration, identity, enrollment, subscriptions, quotas and usage reporting still run in [tauEDGE](https://github.com/tauCloud/tauEDGE) during migration. WAVE will expose controls and measurements to external billing systems. Pricing, invoices and payments stay outside WAVE. Reverse tunnel and frp support will use [tauPORT](https://github.com/tauCloud/tauPORT) optionally.
+## Runtime
+
+`tauwave` runs proxy inbounds and outbounds, WireGuard and IKEv2/IPsec clients and responders, TUN, device enrollment, subscriptions, leases and account-scoped virtual networks. The control plane applies account policies and quotas and exposes usage counters, period snapshots and reporting. Pricing, invoices and payments stay external.
+
+The [runtime](runtime/edge) preserves the C++ namespace, configuration and CLI used by existing EDGE deployments. Server and client use the same executable. Web, CDN and public forwarding listeners are supplied by [tauEDGE](https://github.com/tauCloud/tauEDGE) when embedding the runtime. A separately running gateway can forward opaque TCP/UDP traffic to a WAVE listener.
 
 ## Build and test
 
-Use Xmake 3 or later and a C++23 compiler. Clone [tauFIN](https://github.com/tauCloud/tauFIN) next to this repository or pass `--fin_dir=/path/to/tauFIN` to the configuration command.
+Use Xmake 3, a C++23 compiler and sibling [tauFIN](https://github.com/tauCloud/tauFIN) and [tauTIDE](https://github.com/tauCloud/tauTIDE) checkouts. Override their paths with `--fin_dir` and `--tide_dir`. PACE is pinned to 1.3.4.
 
 ```sh
 xmake f -m debug -y
 xmake build -a
 xmake test
+xmake run tauwave check -c examples/client.toml
+xmake run tauwave run -c examples/client.toml
 ```
+
+Use `--tunnels=enabled --port_dir=../tauPORT` for native and frp tunnels. The default build has no PORT dependency. Use `tauwave --help` for device enrollment, VNet, credential generation and offline usage management. Existing EDGE access configurations work without renaming fields. Separate gateway-specific listeners before running a standalone WAVE profile.
 
 ## Licensing
 

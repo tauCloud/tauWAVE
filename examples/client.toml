@@ -1,0 +1,13 @@
+# Loopback-only SOCKS and HTTP proxy. Add account rules before publishing a listener.
+[node]
+id = "local-client"
+services = ["proxy"]
+
+[[inbound]]
+tag = "local"
+type = "mixed"
+listen = "127.0.0.1:1080"
+
+[[outbound]]
+tag = "direct"
+type = "direct"

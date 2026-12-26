@@ -1,0 +1,49 @@
+local port = get_config("tunnels")
+local with_port = port == true or port == "enabled" or (port == "default" and not has_config("gateway_only"))
+
+-- Shared node runtime. Gateway adapters are supplied by the embedding project.
+-- The node composes services and routing. Only edge may use glaze.
+target("tau_runtime")
+    set_kind("static")
+    add_files("edge/core/*.cpp", "edge/config/*.cpp", "edge/backend/*.cpp")
+    if has_config("gateway_only") then
+        remove_files("edge/config/protocols.cpp")
+        add_files("edge/core/inbound/tcp_inbound.cpp")
+        add_files("edge/core/outbound/block.cpp", "edge/core/outbound/direct.cpp", "edge/core/outbound/registry.cpp",
+                  "edge/core/outbound/selector.cpp", "edge/core/outbound/urltest.cpp", "edge/core/outbound/proxy_io.cpp",
+                  "edge/core/outbound/tls.cpp", "edge/core/outbound/vpn.cpp")
+        add_files("edge/node/build.cpp", "edge/node/control.cpp", "edge/node/credentials.cpp", "edge/node/listeners.cpp", "edge/node/management.cpp", "edge/node/node.cpp", "edge/node/pipeline.cpp")
+        add_deps("tau_net", "tau_transfer_core", {public = true})
+    else
+        add_files("edge/core/outbound/*.cpp", "edge/core/inbound/*.cpp", "edge/core/tun/*.cpp", "edge/node/*.cpp",
+                  "edge/services/vpn/*.cpp", "edge/services/vnet/*.cpp")
+        add_deps("tau_transfer", "tau_tun", "tau_wave_vnet", "tau_wave_peer", {public = true})
+    end
+    add_files("edge/route/*.cpp") -- routing rules, the router (session_handler), sniffing and the DNS client
+    if with_port or has_config("gateway") then
+        add_defines("TAU_PORT_CONFIG", {public = true})
+    else
+        remove_files("edge/config/tunnel.cpp")
+    end
+    if with_port then
+        add_defines("TAU_WITH_PORT", {public = true})
+        add_files("edge/node/tunnels.cpp")
+        add_deps("tau_port", {public = true})
+    else
+        remove_files("edge/node/tunnels.cpp")
+    end
+    if has_config("gateway") then
+        add_defines("TAU_WITH_GATEWAY", {public = true})
+        remove_files("edge/config/standalone.cpp")
+        add_files("$(projectdir)/edge/config/gateway.cpp", "$(projectdir)/edge/services/gateway/*.cpp")
+        add_includedirs("$(projectdir)", {public = true})
+    end
+    add_includedirs(".", {public = true})
+    add_packages("pace", "glaze", {public = true})
+target_end()
+
+target("tau_node_cli")
+    set_kind("static")
+    add_files("../app/*.cpp")
+    add_deps("tau_runtime", {public = true})
+target_end()
