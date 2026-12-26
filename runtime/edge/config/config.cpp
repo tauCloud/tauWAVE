@@ -54,7 +54,17 @@ constexpr std::string_view known_inbound_types[] = {
 };
 constexpr std::string_view known_outbound_types[] =
     {"direct", "block", "socks", "http", "anytls", "vless", "hysteria2", "selector", "urltest", "wireguard", "ipsec"};
-constexpr std::string_view gateway_outbound_types[] = {"direct", "block", "selector", "urltest", "wireguard", "ipsec"};
+constexpr std::string_view gateway_outbound_types[] = {
+    "direct",
+    "block",
+    "selector",
+    "urltest",
+    "wireguard",
+    "ipsec",
+#ifdef TAU_GATEWAY_TIDE
+    "anytls",
+#endif
+};
 constexpr std::string_view known_dns_modes[] = {"global", "split"};
 constexpr std::string_view known_managed[] = {"users", "limits", "routes"};
 constexpr std::string_view known_levels[] = {"debug", "info", "warn", "error"};
@@ -485,7 +495,7 @@ std::vector<std::string> effective_services(const edge_config& config)
     }
     if (detail::has_proxy_egress(config))
     {
-        add("proxy");
+        add(gateway_only ? "gateway" : "proxy");
     }
     return services;
 }
@@ -891,9 +901,9 @@ std::vector<problem> validate(const edge_config& config)
             out.push_back({path + ".tag", std::format("duplicate tag \"{}\"", outbound.tag)});
         }
         check_outbound(out, path, outbound);
-        if (!gateway_only && detail::is_proxy_protocol(outbound.type))
+        if (detail::is_proxy_protocol(outbound.type))
         {
-            detail::require_service(out, config.node, path + ".type", "proxy");
+            detail::require_service(out, config.node, path + ".type", gateway_only ? "gateway" : "proxy");
         }
     }
     detail::check_gateway(out, config);
@@ -926,6 +936,11 @@ std::vector<problem> validate(const edge_config& config)
             };
             const auto shared = [&](const std::optional<std::string>& name) { return name && same(*name); };
             const auto wireguard_key = [&](const auto& peer) { return shared(peer.preshared_key_file); };
+            const auto peer_file = [&](const auto& listener)
+            {
+                return shared(listener.client_ca_file) || shared(listener.upstream_certificate_path)
+                       || shared(listener.upstream_key_path) || shared(listener.upstream_ca_file);
+            };
 #ifdef TAU_PORT_CONFIG
             const auto tunnel_file = [&](const auto& tunnel)
             {
@@ -934,7 +949,7 @@ std::vector<problem> validate(const edge_config& config)
             };
 #endif
             if (file->empty() || file->contains('\0') || path.filename().empty() || path.filename() == "."
-                || path.filename() == ".."
+                || path.filename() == ".." || std::ranges::any_of(config.inbound, peer_file)
                 || (config.wireguard
                     && (same(config.wireguard->private_key_file)
                         || std::ranges::any_of(config.wireguard->peers, wireguard_key)))

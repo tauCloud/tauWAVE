@@ -2,6 +2,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include <edge/core/version.hpp>
 #include <edge/node/build.hpp>
 
 namespace tau::edge::node
@@ -26,7 +27,7 @@ edge::network parse_network(const std::string& text)
     throw std::invalid_argument(std::format("unknown network \"{}\"", text));
 }
 
-#ifndef TAUEDGE_GATEWAY_ONLY
+#if !defined(TAUEDGE_GATEWAY_ONLY) || defined(TAU_GATEWAY_TIDE)
 target make_target(const config::outbound_config& outbound)
 {
     if (!outbound.server)
@@ -41,6 +42,9 @@ target make_target(const config::outbound_config& outbound)
     return target{.host = std::move(server->host), .port = server->port};
 }
 
+#endif
+
+#ifndef TAUEDGE_GATEWAY_ONLY
 std::chrono::milliseconds connect_timeout(const config::outbound_config& outbound)
 {
     return duration_or(outbound.connect_timeout, std::chrono::seconds(10));
@@ -300,6 +304,40 @@ std::optional<route::dns_client_options> make_dns_options(
     options.cache_capacity = cache.size;
     return options;
 }
+
+#if !defined(TAUEDGE_GATEWAY_ONLY) || defined(TAU_GATEWAY_TIDE)
+outbound_tls_options make_outbound_tls(const config::outbound_config& outbound)
+{
+    outbound_tls_options options;
+    if (outbound.tls)
+    {
+        const auto& tls = *outbound.tls;
+        options.enabled = tls.enabled.value_or(false);
+        options.server_name = tls.server_name.value_or("");
+        options.insecure = tls.insecure.value_or(false);
+        options.alpn = tls.alpn.value_or(std::vector<std::string>{});
+        options.certificate_path = tls.certificate_path.value_or("");
+        options.certificate_pem = tls.certificate.value_or("");
+    }
+    return options;
+}
+
+anytls_options make_anytls_options(const config::outbound_config& outbound)
+{
+    anytls_options options;
+    options.server = make_target(outbound);
+    options.password = outbound.password.value_or("");
+    options.tls = make_outbound_tls(outbound);
+    options.tls.enabled = true;
+    options.idle_session_check_interval =
+        duration_or(outbound.idle_session_check_interval, options.idle_session_check_interval);
+    options.idle_session_timeout = duration_or(outbound.idle_session_timeout, options.idle_session_timeout);
+    options.min_idle_sessions = outbound.min_idle_session.value_or(0);
+    options.client_name = std::format("{}/{}", product, version);
+    options.connect_timeout = duration_or(outbound.connect_timeout, options.connect_timeout);
+    return options;
+}
+#endif
 
 #ifndef TAUEDGE_GATEWAY_ONLY
 proxy_inbound_options make_proxy_inbound_options(const config::inbound_config& inbound)

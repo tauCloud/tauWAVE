@@ -1,6 +1,6 @@
 // validate() for the protocol servers and clients of M2: the anytls, vless and hysteria2 inbounds (users, TLS,
 // REALITY, fallback, padding, bandwidth, obfuscation, masquerade) and outbounds (credentials, TLS, packet encoding,
-// session pool, port hopping). What needs files or a platform (certificates, key files) is checked by edge/node.
+// port hopping). What needs files or a platform (certificates, key files) is checked by edge/node.
 
 #include <algorithm>
 #include <charconv>
@@ -234,18 +234,6 @@ void check_client_tls(std::vector<problem>& out, const std::string& path, const 
     }
     const auto& tls = *outbound.tls;
     const auto tls_path = path + ".tls";
-    if (tls.enabled == false && (outbound.type == "anytls" || outbound.type == "hysteria2"))
-    {
-        out.push_back({tls_path + ".enabled", std::format("{} always runs over TLS", outbound.type)});
-    }
-    if (tls.server_name && tls.server_name->empty())
-    {
-        out.push_back({tls_path + ".server_name", "must not be empty (remove the key for the server's host)"});
-    }
-    if (tls.certificate && tls.certificate_path)
-    {
-        out.push_back({tls_path + ".certificate_path", "give certificate or certificate_path, not both"});
-    }
     if (tls.alpn && outbound.type == "hysteria2")
     {
         out.push_back({tls_path + ".alpn", "hysteria2 always uses h3"});
@@ -371,24 +359,6 @@ void check_protocol_inbound(
 void check_protocol_outbound(std::vector<problem>& out, const std::string& path, const outbound_config& outbound)
 {
     check_client_tls(out, path, outbound);
-    if (outbound.type == "anytls" || outbound.type == "hysteria2")
-    {
-        if (!outbound.password || outbound.password->empty())
-        {
-            out.push_back({path + ".password", "required"});
-        }
-    }
-    if (outbound.type == "anytls")
-    {
-        if (outbound.idle_session_check_interval)
-        {
-            check_duration(out, path + ".idle_session_check_interval", *outbound.idle_session_check_interval);
-        }
-        if (outbound.idle_session_timeout)
-        {
-            check_duration(out, path + ".idle_session_timeout", *outbound.idle_session_timeout);
-        }
-    }
     if (outbound.type == "vless")
     {
         if (!outbound.uuid)

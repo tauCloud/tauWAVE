@@ -26,6 +26,10 @@ xmake run tauwave run -c "$PWD"/examples/client.toml
 
 Use `--tunnels=enabled --port_dir=../tauPORT` for native and frp tunnels. The default build has no PORT dependency. Use `tauwave --help` for device enrollment, VNet, credential generation and offline usage management. Existing EDGE access configurations work without renaming fields. Separate gateway-specific listeners before running a standalone WAVE profile.
 
+The [server example](examples/server.toml) only allows authenticated access to a loopback TCP service on port 8080. Run `tauwave check -c examples/server.toml` first. Both samples bind to loopback and use port 1080, so run them separately. A co-located EDGE can forward encrypted connections to WAVE for termination. Do not send plaintext SOCKS credentials across an untrusted network.
+
+Inspect compiled services with `tauwave --features`. The server uses FIN packet parsing for VNet and the user-space stack for optional Internet egress. Opening a client TUN device requires an explicit configuration.
+
 ## Licensing
 
 [AGPL-3.0-only](LICENSE) or a [separate commercial license](LICENSING.md).

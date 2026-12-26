@@ -57,9 +57,14 @@ anytls_outbound::anytls_outbound(std::string tag, anytls_options options, outbou
     static_cast<void>(detail::to_destination(options_.server)); // a valid host
     if (options_.client_name.empty())
     {
-        options_.client_name = std::string("tauEDGE/") + std::string(version);
+        options_.client_name = std::string(product) + "/" + std::string(version);
     }
-    trusted_pem_ = detail::trusted_pem(options_.tls);
+    // Check roots once when constructing the pipeline. All workers share the same immutable store.
+    trust_ = detail::make_client_tls_config(options_.tls).trust;
+    if (!options_.tls.certificate_path.empty() && !trust_)
+    {
+        throw std::invalid_argument("anytls outbound: empty CA file");
+    }
     if (!detour_)
     {
         own_detour_ = std::make_unique<direct_outbound>(tag_ + "/direct");
@@ -107,7 +112,7 @@ tau::proxy::anytls::client& anytls_outbound::client()
     settings.tls.server_name = options_.tls.server_name;
     settings.tls.alpn = options_.tls.alpn;
     settings.tls.insecure = options_.tls.insecure;
-    settings.tls.ca_pem = trusted_pem_;
+    settings.tls.config.trust = trust_;
     settings.client_name = options_.client_name;
     settings.idle_session_check_interval = options_.idle_session_check_interval;
     settings.idle_session_timeout = options_.idle_session_timeout;

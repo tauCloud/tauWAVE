@@ -12,7 +12,6 @@
 #include <stdexcept>
 #include <utility>
 
-#include <edge/core/version.hpp>
 #include <edge/node/build.hpp>
 #include <edge/node/credentials.hpp>
 #include <tau/proxy/anytls/padding.hpp>
@@ -164,14 +163,6 @@ pace::http::handler masquerade_handler(const config::masquerade_config& masquera
     throw std::invalid_argument(std::format("unknown masquerade type \"{}\"", masquerade.type));
 }
 
-void apply_tls(outbound_tls_options& options, const config::outbound_tls_config& tls)
-{
-    options.server_name = tls.server_name.value_or("");
-    options.insecure = tls.insecure.value_or(false);
-    options.alpn = tls.alpn.value_or(std::vector<std::string>{});
-    options.certificate_path = tls.certificate_path.value_or("");
-    options.certificate_pem = tls.certificate.value_or("");
-}
 } // namespace
 
 std::vector<tau::proxy::anytls::user> make_anytls_users(const config::inbound_config& inbound)
@@ -333,33 +324,6 @@ hysteria2_inbound_options make_hysteria2_inbound_options(const config::inbound_c
     {
         options.server.masquerade = masquerade_handler(*inbound.masquerade);
     }
-    return options;
-}
-
-outbound_tls_options make_outbound_tls(const config::outbound_config& outbound)
-{
-    outbound_tls_options options;
-    if (outbound.tls)
-    {
-        options.enabled = outbound.tls->enabled.value_or(false);
-        apply_tls(options, *outbound.tls);
-    }
-    return options;
-}
-
-anytls_options make_anytls_options(const config::outbound_config& outbound)
-{
-    anytls_options options;
-    options.server = server_target(outbound);
-    options.password = outbound.password.value_or("");
-    options.tls = make_outbound_tls(outbound);
-    options.tls.enabled = true;
-    options.idle_session_check_interval =
-        duration_or(outbound.idle_session_check_interval, options.idle_session_check_interval);
-    options.idle_session_timeout = duration_or(outbound.idle_session_timeout, options.idle_session_timeout);
-    options.min_idle_sessions = outbound.min_idle_session.value_or(0);
-    options.client_name = std::format("tauEDGE/{}", version);
-    options.connect_timeout = duration_or(outbound.connect_timeout, options.connect_timeout);
     return options;
 }
 

@@ -412,7 +412,7 @@ void pipeline::build(problems* found)
         }
         return members;
     };
-#ifndef TAUEDGE_GATEWAY_ONLY
+#if !defined(TAUEDGE_GATEWAY_ONLY) || defined(TAU_GATEWAY_TIDE)
     const auto detour_of = [&](const config::outbound_config& entry) -> outbound*
     {
         if (entry.detour)
@@ -465,6 +465,14 @@ void pipeline::build(problems* found)
                     options.egress.mark = entry.routing_mark;
                     outbounds_.emplace<direct_outbound>(entry.tag, std::move(options));
                 }
+#if !defined(TAUEDGE_GATEWAY_ONLY) || defined(TAU_GATEWAY_TIDE)
+                else if (entry.type == "anytls")
+                {
+                    auto& client =
+                        outbounds_.emplace<anytls_outbound>(entry.tag, make_anytls_options(entry), detour_of(entry));
+                    retire_clients_.emplace_back([&client] { return client.try_retire(); });
+                }
+#endif
 #ifndef TAUEDGE_GATEWAY_ONLY
                 else if (entry.type == "socks")
                 {
@@ -473,12 +481,6 @@ void pipeline::build(problems* found)
                 else if (entry.type == "http")
                 {
                     outbounds_.emplace<http_outbound>(entry.tag, make_http_options(entry), detour_of(entry));
-                }
-                else if (entry.type == "anytls")
-                {
-                    auto& client =
-                        outbounds_.emplace<anytls_outbound>(entry.tag, make_anytls_options(entry), detour_of(entry));
-                    retire_clients_.emplace_back([&client] { return client.try_retire(); });
                 }
                 else if (entry.type == "vless")
                 {

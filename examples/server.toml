@@ -1,0 +1,46 @@
+# Demonstration only. Replace the password before deployment.
+# Forward raw TCP from the edge to this loopback listener on the same host.
+[node]
+id = "office"
+services = ["proxy"]
+
+[[account]]
+id = "team"
+max_sessions = 16
+
+[[inbound]]
+tag = "office-proxy"
+type = "socks"
+listen = "127.0.0.1:1080"
+
+[[inbound.users]]
+username = "alice"
+password = "replace-before-use"
+account_id = "team"
+device_id = "laptop"
+max_sessions = 8
+uplink_bytes_per_second = 125000
+downlink_bytes_per_second = 1000000
+# Optional UTC Unix time in seconds. Omitting it leaves the credential open-ended.
+# expires_at = 1893456000
+# Set blocked = true to cancel this user's sessions and refuse new ones.
+
+[[outbound]]
+tag = "local-service"
+type = "direct"
+
+[[outbound]]
+tag = "deny"
+type = "block"
+
+[route]
+final = "deny"
+
+[[route.rules]]
+inbound = ["office-proxy"]
+network = ["tcp"]
+account_id = ["team"]
+device_id = ["laptop"]
+ip_cidr = ["127.0.0.1/32"]
+port = [8080]
+outbound = "local-service"

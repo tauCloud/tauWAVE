@@ -364,6 +364,10 @@ struct inbound_config
     /// reverse_proxy: serve local files when no route matches, or override upstream TLS trust.
     std::optional<static_files_config> files{};
     std::optional<std::string> upstream_ca_file;
+    /// Peer authentication on a dedicated reverse proxy. Frontend and origin trust are independent.
+    std::optional<std::string> client_ca_file;
+    std::optional<std::string> upstream_certificate_path;
+    std::optional<std::string> upstream_key_path;
     /// Cleartext HTTP/2 prior knowledge on a dedicated TCP listener.
     std::optional<bool> h2c;
     /// Advertise the public HTTP/3 port from an HTTPS TCP listener. Does not bind a UDP socket.

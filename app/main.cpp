@@ -87,7 +87,8 @@ constexpr std::string_view usage =
   )" TAU_COMMAND R"( generate wireguard-keypair   a WireGuard private key and its public key in Base64
 )"
 #endif
-    R"(  )" TAU_COMMAND R"( --version
+    R"(  )" TAU_COMMAND R"( --features                print the services compiled into this executable
+  )" TAU_COMMAND R"( --version
 )";
 
 struct options
@@ -563,11 +564,25 @@ int tau_node_main(int argc, char** argv)
     if (!arguments.empty()
         && (std::string_view(arguments.front()) == "--version" || std::string_view(arguments.front()) == "-V"))
     {
+        std::println(TAU_COMMAND " {}", tau::edge::version);
+        return 0;
+    }
+    if (arguments.size() == 1 && std::string_view(arguments.front()) == "--features")
+    {
+        std::println(
+            TAU_COMMAND
 #ifdef TAU_WITH_GATEWAY
-        std::println("tauedge {}", tau::edge::version);
-#else
-        std::println("tauwave {}", tau::edge::version);
+            " gateway"
 #endif
+#ifndef TAUEDGE_GATEWAY_ONLY
+            " wave tide tun"
+#elif defined(TAU_GATEWAY_TIDE)
+            " anytls-outbound"
+#endif
+#ifdef TAU_WITH_PORT
+            " port"
+#endif
+        );
         return 0;
     }
 #ifndef TAUEDGE_GATEWAY_ONLY

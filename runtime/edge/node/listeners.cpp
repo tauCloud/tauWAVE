@@ -89,6 +89,9 @@ listener_change compare_listener(config::inbound_config current, const config::i
         current.max_request_bytes = next.max_request_bytes;
         current.max_response_bytes = next.max_response_bytes;
         current.upstream_ca_file = next.upstream_ca_file;
+        current.client_ca_file = next.client_ca_file;
+        current.upstream_certificate_path = next.upstream_certificate_path;
+        current.upstream_key_path = next.upstream_key_path;
         // Changing between cleartext and TLS must also retire existing cleartext connections.
         const auto tls = [](const auto& listener) { return listener.tls && listener.tls->enabled.value_or(true); };
         if (tls(current) == tls(next))

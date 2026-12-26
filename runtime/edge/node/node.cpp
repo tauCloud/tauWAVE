@@ -1192,7 +1192,7 @@ pace::task<apply_result> edge_node::apply_configuration(
     const auto refresh_publication = [](const config::inbound_config& item)
     {
         return item.type == "reverse_proxy"
-               && (item.upstream_ca_file || item.files
+               && (item.upstream_ca_file || item.client_ca_file || item.files
                    || (item.routes
                        && std::ranges::any_of(*item.routes, [](const auto& route) { return route.files.has_value(); }))
                    || (item.tls && item.tls->enabled.value_or(true)

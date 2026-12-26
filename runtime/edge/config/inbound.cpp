@@ -61,6 +61,9 @@ void check_inbound_fields(std::vector<problem>& out, const std::string& path, co
         {"http3_port", inbound.http3_port.has_value(), {"reverse_proxy"}},
         {"files", inbound.files.has_value(), {"reverse_proxy", "hysteria2"}},
         {"upstream_ca_file", inbound.upstream_ca_file.has_value(), {"reverse_proxy", "hysteria2"}},
+        {"client_ca_file", inbound.client_ca_file.has_value(), {"reverse_proxy"}},
+        {"upstream_certificate_path", inbound.upstream_certificate_path.has_value(), {"reverse_proxy"}},
+        {"upstream_key_path", inbound.upstream_key_path.has_value(), {"reverse_proxy"}},
         {"tls", inbound.tls.has_value(), {"reverse_proxy", "anytls", "vless", "hysteria2"}},
         {"reality", inbound.reality.has_value(), {"vless"}},
         {"fallback", inbound.fallback.has_value(), {"vless"}},
@@ -111,6 +114,45 @@ void check_inbound_fields(std::vector<problem>& out, const std::string& path, co
     if (inbound.upstream_ca_file && (inbound.upstream_ca_file->empty() || inbound.upstream_ca_file->contains('\0')))
     {
         out.push_back({path + ".upstream_ca_file", "expected a CA certificate file"});
+    }
+    if (inbound.client_ca_file
+        && (inbound.client_ca_file->empty() || inbound.client_ca_file->contains('\0') || !inbound.tls
+            || !inbound.tls->enabled.value_or(true) || is_udp_listener(inbound) || inbound.http3_port))
+    {
+        out.push_back({path + ".client_ca_file", "requires a client CA file and a dedicated TLS TCP listener"});
+    }
+    if (inbound.upstream_certificate_path || inbound.upstream_key_path)
+    {
+        const auto missing = [](const std::optional<std::string>& file)
+        { return !file || file->empty() || file->contains('\0'); };
+        if (missing(inbound.upstream_certificate_path))
+        {
+            out.push_back({path + ".upstream_certificate_path", "expected the client certificate file"});
+        }
+        if (missing(inbound.upstream_key_path))
+        {
+            out.push_back({path + ".upstream_key_path", "expected the client private key file"});
+        }
+        if (!inbound.upstream_ca_file)
+        {
+            out.push_back({path + ".upstream_ca_file", "peer authentication requires an explicit origin CA"});
+        }
+        // This client identity belongs to a single, explicitly encrypted destination. Never infer a peer
+        // from a request, a pool, a tunnel registration or another route.
+        const auto count = inbound.routes ? inbound.routes->size() : 0;
+        const bool single = !inbound.files && (inbound.target ? count == 0 : count == 1);
+        if (!single || is_udp_listener(inbound) || inbound.http3_port)
+        {
+            out.push_back({path + ".upstream_certificate_path", "requires a TCP listener with exactly one origin"});
+        }
+        else
+        {
+            const auto& target = inbound.target ? *inbound.target : inbound.routes->front().target;
+            if (!target.starts_with("https://") && !target.starts_with("h2://"))
+            {
+                out.push_back({path + ".upstream_certificate_path", "requires an https:// or h2:// origin"});
+            }
+        }
     }
     if (inbound.type == "reverse_proxy" && is_udp_listener(inbound) && !inbound.tls)
     {

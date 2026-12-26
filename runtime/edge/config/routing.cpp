@@ -1,5 +1,5 @@
 // validate() for the proxy sections: mixed/socks/http inbound fields, the outbounds' fields with their references and
-// cycles, [route] and [dns]. The protocol servers and clients (anytls, vless, hysteria2) are in protocols.cpp.
+// cycles, [route] and [dns]. Additional VLESS and Hysteria 2 checks live in protocols.cpp.
 
 #include <cstddef>
 #include <format>
@@ -407,9 +407,61 @@ void check_proxy_outbound(
             out.push_back({path + ".version", "only SOCKS version \"5\" is supported"});
         }
     }
-    if (outbound.tls && outbound.tls->server_name && outbound.tls->server_name->empty())
+    if (outbound.type == "anytls" || outbound.type == "hysteria2")
     {
-        out.push_back({path + ".tls.server_name", "must not be empty (remove the key for the server's host)"});
+        if (!outbound.password || outbound.password->empty())
+        {
+            out.push_back({path + ".password", "required"});
+        }
+    }
+    if (outbound.type == "anytls")
+    {
+        if (outbound.idle_session_check_interval)
+        {
+            check_duration(out, path + ".idle_session_check_interval", *outbound.idle_session_check_interval);
+        }
+        if (outbound.idle_session_timeout)
+        {
+            check_duration(out, path + ".idle_session_timeout", *outbound.idle_session_timeout);
+        }
+    }
+    if (outbound.tls)
+    {
+        const auto& tls = *outbound.tls;
+        const auto tls_path = path + ".tls";
+        if (tls.enabled == false && (outbound.type == "anytls" || outbound.type == "hysteria2"))
+        {
+            out.push_back({tls_path + ".enabled", std::format("{} always runs over TLS", outbound.type)});
+        }
+        if (tls.server_name && tls.server_name->empty())
+        {
+            out.push_back({tls_path + ".server_name", "must not be empty (remove the key for the server's host)"});
+        }
+        if (tls.certificate && tls.certificate_path)
+        {
+            out.push_back({tls_path + ".certificate_path", "give certificate or certificate_path, not both"});
+        }
+#ifdef TAU_GATEWAY_TIDE
+        if (outbound.type == "anytls")
+        {
+            if (tls.certificate && tls.certificate->empty())
+            {
+                out.push_back({tls_path + ".certificate", "expected a CA certificate"});
+            }
+            if (tls.certificate_path && tls.certificate_path->empty())
+            {
+                out.push_back({tls_path + ".certificate_path", "expected a CA file path"});
+            }
+            if (tls.insecure.value_or(false))
+            {
+                out.push_back({tls_path + ".insecure", "gateway peer verification is required"});
+            }
+            if (tls.reality)
+            {
+                out.push_back({tls_path + ".reality", "unavailable for AnyTLS"});
+            }
+        }
+#endif
     }
     if (outbound.detour)
     {

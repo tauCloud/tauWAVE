@@ -1,5 +1,6 @@
 #pragma once
 
+#include <pace/crypto/certificates.hpp>
 #include <pace/runtime/io_context.hpp>
 #include <pace/runtime/task.hpp>
 
@@ -82,7 +83,7 @@ public:
 private:
     std::string tag_;
     anytls_options options_;
-    std::string trusted_pem_;
+    std::shared_ptr<const pace::crypto::trust_store> trust_;
     std::unique_ptr<outbound> own_detour_;
     outbound* detour_;
     detail::context_pool<tau::proxy::anytls::client> clients_;

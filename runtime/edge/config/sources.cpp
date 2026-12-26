@@ -368,6 +368,9 @@ void resolve_paths(config_fragment& part, const std::filesystem::path& base)
                 relative_path(inbound.realm->ca_file);
             }
             resolve(inbound.upstream_ca_file, base);
+            resolve(inbound.client_ca_file, base);
+            resolve(inbound.upstream_certificate_path, base);
+            resolve(inbound.upstream_key_path, base);
             if (inbound.files)
             {
                 relative_path(inbound.files->root);

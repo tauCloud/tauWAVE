@@ -21,12 +21,14 @@
 #include <vector>
 
 #include <edge/config/config.hpp>
+#if !defined(TAUEDGE_GATEWAY_ONLY) || defined(TAU_GATEWAY_TIDE)
+#include <edge/core/outbound/anytls.hpp>
+#endif
 #ifndef TAUEDGE_GATEWAY_ONLY
 #include <edge/core/inbound/anytls.hpp>
 #include <edge/core/inbound/hysteria2.hpp>
 #include <edge/core/inbound/proxy_inbound.hpp>
 #include <edge/core/inbound/vless.hpp>
-#include <edge/core/outbound/anytls.hpp>
 #include <edge/core/outbound/http.hpp>
 #include <edge/core/outbound/hysteria2.hpp>
 #include <edge/core/outbound/socks.hpp>
@@ -84,6 +86,15 @@ inline constexpr std::string_view sniffed_protocols[] = {"tls", "http", "quic", 
     outbound* default_detour
 );
 
+#if !defined(TAUEDGE_GATEWAY_ONLY) || defined(TAU_GATEWAY_TIDE)
+/// An outbound's TLS settings ([outbound.tls]: enabled default false, server_name, insecure, alpn, certificate and
+/// certificate_path as CA).
+[[nodiscard]] outbound_tls_options make_outbound_tls(const config::outbound_config& outbound);
+/// An anytls outbound's options: server, password, TLS (always on), session pool, connect_timeout, and the client
+/// name "tauEDGE/<version>".
+[[nodiscard]] anytls_options make_anytls_options(const config::outbound_config& outbound);
+#endif
+
 #ifndef TAUEDGE_GATEWAY_ONLY
 /// A mixed/socks/http inbound's options: listen address (port 0 picks one), users, udp (default true),
 /// handshake_timeout (default 10 s).
@@ -108,12 +119,6 @@ inline constexpr std::string_view sniffed_protocols[] = {"tls", "http", "quic", 
 /// the same path fetched from the URL, 502 when that fails).
 [[nodiscard]] hysteria2_inbound_options make_hysteria2_inbound_options(const config::inbound_config& inbound);
 
-/// An outbound's TLS settings ([outbound.tls]: enabled default false, server_name, insecure, alpn, certificate and
-/// certificate_path as CA).
-[[nodiscard]] outbound_tls_options make_outbound_tls(const config::outbound_config& outbound);
-/// An anytls outbound's options: server, password, TLS (always on), session pool, connect_timeout, and the client
-/// name "tauEDGE/<version>".
-[[nodiscard]] anytls_options make_anytls_options(const config::outbound_config& outbound);
 /// A vless outbound's options: server, uuid, flow, packet_encoding (default xudp), TLS when enabled,
 /// connect_timeout.
 [[nodiscard]] vless_options make_vless_options(const config::outbound_config& outbound);

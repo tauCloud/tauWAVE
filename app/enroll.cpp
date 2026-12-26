@@ -477,14 +477,14 @@ http::response page(std::string body)
 {
     auto result = http::text(
         "<!doctype html><html lang=zh-CN><meta charset=utf-8>"
-        "<meta name=viewport content='width=device-width,initial-scale=1'><title>tauEDGE</title>"
+        "<meta name=viewport content='width=device-width,initial-scale=1'><title>" TAU_PRODUCT "</title>"
         "<style>body{margin:0;color:#163547;background:#eff4f6;font:16px/1.65 system-ui,sans-serif}"
         "main{max-width:28rem;margin:10vh auto;padding:2rem;background:white;border-radius:1rem}"
         "h1{font-size:1.1rem;color:#067568}h2{font-size:1.5rem;line-height:1.3}"
         "button,textarea{width:100%;padding:.8rem;box-sizing:border-box;border-radius:.5rem}"
         "button{background:#067568;color:white;border:0;font:inherit;cursor:pointer}"
         "a{color:#067568}textarea{border:1px solid #bfd3d5;overflow-wrap:anywhere}</style>"
-        "<main><h1>tauEDGE</h1>"
+        "<main><h1>" TAU_PRODUCT "</h1>"
         + body + "</main></html>"
     );
     result.content_type = "text/html; charset=utf-8";
@@ -575,7 +575,7 @@ http::response dispatch(const settings& cfg, const http::request& request)
             + "</p><p>在 sing-box "
               "中新增远程配置，复制下方专属订阅地址并启用自动更新。该地址包含设备凭据，请勿分享。</p>"
               "<textarea rows=5 readonly>"
-            + url + "</textarea><p><a href='" + url + "' download='tauedge.json'>下载配置</a></p>"
+            + url + "</textarea><p><a href='" + url + "' download='" TAU_COMMAND ".json'>下载配置</a></p>"
         );
     }
     return http::text("not found", 404);
