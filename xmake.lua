@@ -1,6 +1,6 @@
 if os.scriptdir() == os.projectdir() then
     set_project("tauwave")
-    set_version("0.1.0-alpha.1")
+    set_version("0.1.0-alpha.2")
     set_xmakever("3.0.0")
 
     add_rules("mode.debug", "mode.release", "mode.releasedbg")
@@ -67,7 +67,9 @@ if os.scriptdir() == os.projectdir() then
         add_deps("tau_node_cli")
         add_tests("config", {runargs = {"check", "-c", path.join(os.projectdir(), "examples", "client.toml")}})
         add_tests("server", {runargs = {"check", "-c", path.join(os.projectdir(), "examples", "server.toml")}})
-        add_tests("version", {runargs = "--version", pass_outputs = "tauwave 0.1.0-alpha.1\n", plain = true})
+        local features = get_config("tunnels") == "enabled" and "wave tide tun port" or "wave tide tun"
+        add_tests("features", {runargs = "--features", pass_outputs = "tauwave " .. features .. "\n", plain = true})
+        add_tests("version", {runargs = "--version", pass_outputs = "tauwave 0.1.0-alpha.2\n", plain = true})
     target_end()
 end
 

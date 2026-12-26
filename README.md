@@ -1,6 +1,6 @@
 # tauWAVE
 
-[0.1.0 Alpha 1](RELEASE_NOTES.md) is a testing preview.
+[0.1.0 Alpha 2](RELEASE_NOTES.md) is a testing preview.
 
 **Wide-area Access and Virtualization Engine**
 
@@ -14,12 +14,13 @@ The [runtime](runtime/edge) preserves the C++ namespace, configuration and CLI u
 
 ## Build and test
 
-Use Xmake 3, a C++23 compiler and sibling [tauFIN](https://github.com/tauCloud/tauFIN) and [tauTIDE](https://github.com/tauCloud/tauTIDE) checkouts. Override their paths with `--fin_dir` and `--tide_dir`. PACE is pinned to 1.3.4.
+Use Xmake 3, a C++23 compiler and sibling [tauFIN](https://github.com/tauCloud/tauFIN/tree/v0.1.0-alpha.2) and [tauTIDE](https://github.com/tauCloud/tauTIDE/tree/v0.1.0-alpha.2) checkouts at `v0.1.0-alpha.2`. Override their paths with `--fin_dir` and `--tide_dir`. PACE is pinned to 1.3.4.
 
 ```sh
-xmake f -m debug -y
+xmake f -c -m debug -y
 xmake build -a
 xmake test
+xmake run tauwave --features
 xmake run tauwave check -c "$PWD"/examples/client.toml
 xmake run tauwave run -c "$PWD"/examples/client.toml
 ```
@@ -28,7 +29,9 @@ Use `--tunnels=enabled --port_dir=../tauPORT` for native and frp tunnels. The de
 
 The [server example](examples/server.toml) only allows authenticated access to a loopback TCP service on port 8080. Run `tauwave check -c examples/server.toml` first. Both samples bind to loopback and use port 1080, so run them separately. A co-located EDGE can forward encrypted connections to WAVE for termination. Do not send plaintext SOCKS credentials across an untrusted network.
 
-Inspect compiled services with `tauwave --features`. The server uses FIN packet parsing for VNet and the user-space stack for optional Internet egress. Opening a client TUN device requires an explicit configuration.
+The default `tauwave --features` output is `tauwave wave tide tun`. With embedded tunnels it adds `port`. These flags describe compiled capabilities. They do not indicate which services are running.
+
+The standalone binary includes FIN on both clients and servers. VNet uses FIN packet parsing for forwarding and WireGuard can use its user-space stack for server-side Internet egress. Opening a client TUN device requires an explicit configuration.
 
 ## Licensing
 

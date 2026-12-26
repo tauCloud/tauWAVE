@@ -10,6 +10,6 @@ inline constexpr std::string_view product = "tauEDGE";
 inline constexpr std::string_view version = TAU_HOST_VERSION;
 #else
 inline constexpr std::string_view product = "tauWAVE";
-inline constexpr std::string_view version = "0.1.0-alpha.1";
+inline constexpr std::string_view version = "0.1.0-alpha.2";
 #endif
 } // namespace tau::edge
