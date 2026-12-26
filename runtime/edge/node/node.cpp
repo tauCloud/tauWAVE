@@ -1064,6 +1064,9 @@ pace::task<apply_result> edge_node::apply_revision(
     std::uint64_t revision
 )
 {
+    // A reload can complete entirely inline. Return to the event loop before
+    // taking locks so bursts of updates cannot accumulate coroutine stack frames.
+    co_await pace::yield();
     pace::async_mutex::guard update;
     if (local_)
     {
