@@ -6,6 +6,8 @@ Uses PACE 1.3.4. Configure `--tunnels=enabled` to add tauPORT at the same tag. U
 
 AGPL-3.0-only with separate commercial terms. See LICENSING.md and the licenses of linked components.
 
+Desktop macOS release builds enable link-time optimization for PACE. On desktop macOS, sustained downloads can grow from a 16 KiB starting batch to 192 KiB for VLESS, 256 KiB including frame headers for AnyTLS and 128 KiB for Hysteria 2. The VLESS and AnyTLS listeners request a 512 KiB TCP send queue when the existing queue is smaller. This may increase memory use under load. Other platforms keep their previous limits.
+
 ## Build from source
 
 Place [tauFIN](https://github.com/tauCloud/tauFIN/tree/v0.1.0-alpha.1) and [tauTIDE](https://github.com/tauCloud/tauTIDE/tree/v0.1.0-alpha.1) next to this checkout. The source bundle already includes the required sibling directories.

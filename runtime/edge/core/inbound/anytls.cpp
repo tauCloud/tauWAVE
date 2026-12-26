@@ -1,6 +1,7 @@
 #include <exception>
 #include <utility>
 
+#include <edge/core/detail/download.hpp>
 #include <edge/core/inbound/anytls.hpp>
 #include <edge/core/inbound/detail/proxy_bridge.hpp>
 #include <edge/core/log.hpp>
@@ -78,6 +79,7 @@ void anytls_inbound::update_users(const std::vector<tau::proxy::anytls::user>& u
 
 pace::task<void> anytls_inbound::serve(pace::tcp::stream client, pace::deadline)
 {
+    detail::prepare_proxy_sender(client);
     co_await server_->accept(std::move(client));
 }
 } // namespace tau::edge

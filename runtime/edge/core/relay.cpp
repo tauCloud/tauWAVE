@@ -12,6 +12,7 @@
 #include <edge/core/log.hpp>
 #include <edge/core/relay.hpp>
 #ifndef TAUEDGE_GATEWAY_ONLY
+#include <edge/core/detail/download.hpp>
 #include <tau/proxy/anytls/protocol.hpp>
 #endif
 
@@ -217,11 +218,23 @@ pace::task<bool> relay_handler::try_stream(const session_meta& session, stream& 
 #ifndef TAUEDGE_GATEWAY_ONLY
         if (session.inbound_type == "anytls" || session.inbound_type == "vless" || session.inbound_type == "hysteria2")
         {
-            // Leave room for the AnyTLS frame header in a four-record download batch.
+            // Grow only after full reads. A 64 KiB AnyTLS wire batch includes
+            // a seven-byte frame header. Keep every write within four frames.
             constexpr auto header = tau::proxy::anytls::frame_header_size;
-            static_assert(64 * 1024 - header <= tau::proxy::anytls::max_frame_data);
-            const auto overhead = session.inbound_type == "anytls" ? header : 0;
-            options.b_to_a = {.initial = 16 * 1024 - overhead, .maximum = 64 * 1024 - overhead};
+            constexpr std::size_t record = 16 * 1024;
+            constexpr auto frame = 4 * record - header;
+            static_assert(frame <= tau::proxy::anytls::max_frame_data);
+            if (session.inbound_type == "anytls")
+            {
+                options.b_to_a = {.initial = record - header, .maximum = detail::desktop_mac ? 4 * frame : frame};
+            }
+            else
+            {
+                // QUIC handles its own packet batching and needs a smaller
+                // relay buffer than a TCP download.
+                const auto records = detail::desktop_mac ? (session.inbound_type == "vless" ? 12 : 8) : 4;
+                options.b_to_a = {.initial = record, .maximum = records * record};
+            }
         }
 #endif
         const auto moved = co_await pace::relay(client, *remote, options);

@@ -9,6 +9,7 @@
 #include <system_error>
 #include <utility>
 
+#include <edge/core/detail/download.hpp>
 #include <edge/core/detail/proxy_types.hpp>
 #include <edge/core/detail/session_text.hpp>
 #include <edge/core/inbound/detail/protocols.hpp>
@@ -257,6 +258,7 @@ void vless_inbound::on_request(const tau::proxy::connection_info& from)
 
 pace::task<void> vless_inbound::serve(pace::tcp::stream client, pace::deadline handshake)
 {
+    detail::prepare_proxy_sender(client);
     tau::proxy::connection_info from;
     try
     {

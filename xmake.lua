@@ -28,6 +28,8 @@ if os.scriptdir() == os.projectdir() then
     -- PACE_PACKAGE_SOURCEDIR=/path/to/PACE before `xmake f`.
     add_repositories("tau-repo https://github.com/tauCloud/tauRepo.git")
     add_requires("pace 1.3.4", {configs = {
+        -- Optimize across QUIC transport and runtime boundaries on desktop macOS.
+        lto = is_plat("macosx") and is_mode("release") or nil,
         cxxstandard = "cxx23", -- Match set_languages above. The PACE package defaults to cxx20.
         runtimes = is_plat("windows") and "MD" or nil, -- see set_runtimes above
         tls = true, crypto = "openssl", certificate_compression = "brotli",
@@ -35,6 +37,7 @@ if os.scriptdir() == os.projectdir() then
         http2 = true, http3 = true, websocket = true,
         dns = true, proxy = true, p2p = true,
     }})
+    add_requireconfs("pace.brotli", {system = false, override = true, configs = {shared = false}})
     add_requires("glaze v9.1.0")
     if not has_config("gateway_only") then
         -- The EAP-TLS exporter needs PACE's exact OpenSSL headers and library.
