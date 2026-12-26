@@ -1,9 +1,9 @@
 #ifndef TAUEDGE_GATEWAY_ONLY
 #include "vnet.hpp"
-#include "command.hpp"
 
 #include <pace/net/buffer.hpp>
 #include <pace/runtime.hpp>
+#include "command.hpp"
 
 #include <filesystem>
 #include <functional>

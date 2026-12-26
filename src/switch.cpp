@@ -2,9 +2,9 @@
 #include <stdexcept>
 #include <utility>
 
+#include <tau/tun/packet.hpp>
 #include <tau/wave/vnet/addressing.hpp>
 #include <tau/wave/vnet/switch.hpp>
-#include <tau/tun/packet.hpp>
 
 namespace tau::wave::vnet
 {

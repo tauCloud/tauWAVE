@@ -1,13 +1,12 @@
 #pragma once
 
-#include <tau/net/endpoint.hpp>
-
 #include <atomic>
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
 
+#include <tau/net/endpoint.hpp>
 #include <tau/transfer/connection.hpp>
 
 namespace tau::edge

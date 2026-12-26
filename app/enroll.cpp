@@ -1,11 +1,11 @@
 #ifndef TAUEDGE_GATEWAY_ONLY
 #include "enroll.hpp"
-#include "command.hpp"
 
 #include <pace/crypto/primitives.hpp>
 #include <pace/http1/protocol.hpp>
 #include <pace/runtime.hpp>
 #include <pace/runtime/base64.hpp>
+#include "command.hpp"
 
 #include <algorithm>
 #include <array>

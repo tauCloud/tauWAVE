@@ -34,6 +34,7 @@ void debug(std::format_string<Args...> format, Args&&... args)
         write(level::debug, std::format(format, std::forward<Args>(args)...));
     }
 }
+
 template <class... Args>
 void info(std::format_string<Args...> format, Args&&... args)
 {
@@ -42,6 +43,7 @@ void info(std::format_string<Args...> format, Args&&... args)
         write(level::info, std::format(format, std::forward<Args>(args)...));
     }
 }
+
 template <class... Args>
 void warn(std::format_string<Args...> format, Args&&... args)
 {
@@ -50,6 +52,7 @@ void warn(std::format_string<Args...> format, Args&&... args)
         write(level::warn, std::format(format, std::forward<Args>(args)...));
     }
 }
+
 template <class... Args>
 void error(std::format_string<Args...> format, Args&&... args)
 {

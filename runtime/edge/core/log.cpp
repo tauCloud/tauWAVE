@@ -1,10 +1,10 @@
-#include <edge/core/log.hpp>
-
 #include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <mutex>
 #include <print>
+
+#include <edge/core/log.hpp>
 
 namespace tau::edge::log
 {
@@ -20,14 +20,14 @@ std::string_view name(level severity) noexcept
 {
     switch (severity)
     {
-    case level::debug:
-        return "DEBUG";
-    case level::info:
-        return "INFO";
-    case level::warn:
-        return "WARN";
-    case level::error:
-        return "ERROR";
+        case level::debug:
+            return "DEBUG";
+        case level::info:
+            return "INFO";
+        case level::warn:
+            return "WARN";
+        case level::error:
+            return "ERROR";
     }
     return "?";
 }

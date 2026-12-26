@@ -35,11 +35,16 @@ void check_web_options(const config::inbound_config&)
 
 upstream_table prepare_upstreams(const config::edge_config& next, const upstream_table&, const config::edge_config*)
 {
-    if (next.upstream && !next.upstream->empty()) throw std::invalid_argument("upstream groups require tauEDGE");
+    if (next.upstream && !next.upstream->empty())
+    {
+        throw std::invalid_argument("upstream groups require tauEDGE");
+    }
     return {};
 }
 
-void activate_upstreams(upstream_table&, upstream_table, pace::task_group&) {}
+void activate_upstreams(upstream_table&, upstream_table, pace::task_group&)
+{
+}
 
 #endif
 listener_change compare_listener(config::inbound_config current, const config::inbound_config& next)

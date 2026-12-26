@@ -11,10 +11,10 @@
 #include <string_view>
 #include <vector>
 
+#include <edge/config/capabilities.hpp>
 #include <edge/config/config.hpp>
 #include <edge/config/detail/checks.hpp>
 #include <edge/core/detail/route_tables.hpp>
-#include <edge/config/capabilities.hpp>
 #include <tau/tun/address.hpp>
 
 namespace tau::edge::config::detail

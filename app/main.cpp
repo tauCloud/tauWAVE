@@ -70,15 +70,18 @@ constexpr std::string_view usage =
                                    export and remove a settled, closed billing period while offline
   )" TAU_COMMAND R"( restore -c <file> --input <archive-file> [--dry-run]
                                    restore a period to its original offline ledger or preview without writing
-  )" TAU_COMMAND R"( check -c <file> [--dump] validate a configuration with its conf.d/*.toml drop-ins (--dump prints the
+  )" TAU_COMMAND
+    R"( check -c <file> [--dump] validate a configuration with its conf.d/*.toml drop-ins (--dump prints the
                                    merged configuration as TOML)
 )"
 #ifndef TAUEDGE_GATEWAY_ONLY
-    R"(  )" TAU_COMMAND R"( enroll <action> <settings.json>  device registration and sing-box profiles (run the enroll command for actions)
+    R"(  )" TAU_COMMAND
+    R"( enroll <action> <settings.json>  device registration and sing-box profiles (run the enroll command for actions)
   )" TAU_COMMAND R"( vnet serve|join <settings.json>  dynamic account-scoped IP network over TLS
   )" TAU_COMMAND R"( check -c <file> --addresses   show the WireGuard address plan as JSON
   )" TAU_COMMAND R"( leases -c <file> [--init]  refresh offline WireGuard leases, or create a new file with --init
-  )" TAU_COMMAND R"( generate reality-keypair a REALITY X25519 key pair and a short id (the server's reality.private_key and
+  )" TAU_COMMAND
+    R"( generate reality-keypair a REALITY X25519 key pair and a short id (the server's reality.private_key and
                                    short_id; clients configure the public key)
   )" TAU_COMMAND R"( generate uuid            a random UUID (a vless user id)
   )" TAU_COMMAND R"( generate wireguard-keypair   a WireGuard private key and its public key in Base64

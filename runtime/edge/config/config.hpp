@@ -1,7 +1,5 @@
 #pragma once
 
-#include <tau/net/listen.hpp>
-
 #include <chrono>
 #include <cstdint>
 #include <expected>
@@ -15,6 +13,7 @@
 
 #include <edge/core/site.hpp>
 #include <glaze/core/common.hpp>
+#include <tau/net/listen.hpp>
 
 namespace tau::edge::config
 {

@@ -6,18 +6,18 @@
 #include <vector>
 
 #include <doctest/doctest.h>
+#include <tau/tun/packet.hpp>
 #include <tau/wave/vnet/addressing.hpp>
 #include <tau/wave/vnet/switch.hpp>
-#include <tau/tun/packet.hpp>
 
 namespace
 {
+using tau::tun::ip_address;
+using tau::tun::ip_prefix;
 using tau::wave::vnet::address_pool;
 using tau::wave::vnet::assign_addresses;
 using tau::wave::vnet::device;
 using tau::wave::vnet::switch_table;
-using tau::tun::ip_address;
-using tau::tun::ip_prefix;
 
 constexpr auto phone4 = ip_address::v4(10, 20, 0, 1);
 constexpr auto laptop4 = ip_address::v4(10, 20, 0, 2);

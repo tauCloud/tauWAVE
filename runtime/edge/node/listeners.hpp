@@ -1,6 +1,7 @@
 #pragma once
 
 #include <pace/runtime/io_context.hpp>
+#include <pace/runtime/task_group.hpp>
 
 #include <functional>
 #include <map>
@@ -10,7 +11,6 @@
 #include <edge/config/config.hpp>
 #include <edge/core/inbound.hpp>
 #include <edge/core/outbound.hpp>
-#include <pace/runtime/task_group.hpp>
 #ifdef TAU_WITH_GATEWAY
 #include <edge/services/gateway/upstream.hpp>
 #endif

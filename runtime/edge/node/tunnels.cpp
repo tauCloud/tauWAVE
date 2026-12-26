@@ -10,7 +10,7 @@ port::configuration project(const config::edge_config& settings)
 {
     return {{settings.node.id, settings.node.dual_stack}, settings.tunnel};
 }
-}
+} // namespace
 
 void check_tunnels(const config::edge_config& config, std::vector<config::problem>& problems)
 {
@@ -22,15 +22,28 @@ void check_tunnels(const config::edge_config& config, std::vector<config::proble
     }
 }
 
-tunnel_update prepare_tunnels(const config::edge_config& next, const tunnel_table& active, const config::edge_config* before)
+tunnel_update prepare_tunnels(
+    const config::edge_config& next,
+    const tunnel_table& active,
+    const config::edge_config* before
+)
 {
-    port::log::set_sink([](port::log::level level, std::string_view message)
+    port::log::set_sink(
+        [](port::log::level level, std::string_view message)
+        {
+            using severity = port::log::level;
+            log::write(
+                level == severity::debug  ? log::level::debug
+                : level == severity::warn ? log::level::warn
+                                          : log::level::info,
+                message
+            );
+        }
+    );
+    if (!before)
     {
-        using severity = port::log::level;
-        log::write(level == severity::debug ? log::level::debug
-                   : level == severity::warn ? log::level::warn : log::level::info, message);
-    });
-    if (!before) return port::prepare_tunnels(project(next), active);
+        return port::prepare_tunnels(project(next), active);
+    }
     const auto previous = project(*before);
     return port::prepare_tunnels(project(next), active, &previous);
 }

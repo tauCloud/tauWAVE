@@ -3,8 +3,9 @@
 #include <pace/net/tcp.hpp>
 
 #if defined(__APPLE__)
-#include <TargetConditionals.h>
 #include <sys/socket.h>
+
+#include <TargetConditionals.h>
 #endif
 
 namespace tau::edge::detail
@@ -28,6 +29,9 @@ inline void prepare_proxy_sender(const pace::tcp::stream& client) noexcept
 }
 #else
 inline constexpr bool desktop_mac = false;
-inline void prepare_proxy_sender(const pace::tcp::stream&) noexcept {}
+
+inline void prepare_proxy_sender(const pace::tcp::stream&) noexcept
+{
+}
 #endif
 } // namespace tau::edge::detail
