@@ -2,7 +2,7 @@
 #include <pace/net/tcp.hpp>
 
 #include <tau/proxy/hysteria2/server.hpp>
-#include <tau/tun/device.hpp>
+#include <tau/tun/address.hpp>
 
 namespace tau::edge::detail
 {

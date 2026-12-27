@@ -10,7 +10,7 @@
 #include <edge/core/dns_hijack.hpp>
 #include <glaze/toml.hpp>
 #include <tau/net/endpoint.hpp>
-#include <tau/tun/device.hpp>
+#include <tau/tun/address.hpp>
 
 namespace tau::edge::config
 {

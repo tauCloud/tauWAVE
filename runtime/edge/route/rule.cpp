@@ -5,7 +5,7 @@
 #include <stdexcept>
 
 #include <edge/route/rule.hpp>
-#include <tau/tun/device.hpp>
+#include <tau/tun/address.hpp>
 
 namespace tau::edge::route
 {

@@ -16,8 +16,12 @@
 #include <edge/core/detail/session_text.hpp>
 #include <edge/core/log.hpp>
 #include <edge/core/outbound/direct.hpp>
-#include <tau/tun/address.hpp>
-#include <tau/tun/route.hpp>
+#if defined(_WIN32)
+#include <ws2tcpip.h>
+#elif defined(__APPLE__)
+#include <netinet/in.h>
+#include <sys/socket.h>
+#endif
 
 namespace tau::edge
 {
@@ -546,22 +550,34 @@ pace::task<std::unique_ptr<datagram_session>> direct_outbound::open_datagram(con
 {
     const auto egress = this->egress();
     auto& io = pace::this_context();
-    auto socket = open_udp(io, {.mark = egress->mark}, session);
-    const bool dual_stack = socket.local_endpoint().family == pace::address_family::ipv6;
-    if (egress->interface_index && *egress->interface_index != 0)
+    pace::socket_options native;
+    native.mark = egress->mark;
+    if (egress->interface_index.value_or(0))
     {
-        // PACE's interface_index sets only the IPv6 option on a dual-stack socket; tau_tun also sets the IPv4 one,
-        // which Windows needs for IPv4-mapped peers.
-        const auto family = dual_stack ? tau::tun::ip_version::v6 : tau::tun::ip_version::v4;
-        if (const auto error = tau::tun::bind_to_interface(
-                static_cast<tau::tun::native_socket>(socket.native_handle()),
-                family,
-                *egress->interface_index
-            ))
-        {
-            throw std::system_error(error, "direct: bind UDP socket to interface");
-        }
+        native.interface_index = egress->interface_index;
     }
+    auto socket = open_udp(io, native, session);
+    const bool dual_stack = socket.local_endpoint().family == pace::address_family::ipv6;
+#if defined(_WIN32) || defined(__APPLE__)
+    // PACE applies the native family binding before bind(). Keep the supplementary
+    // best-effort IPv4 setting for mapped peers until TabNahida/PACE#83 is available.
+    if (dual_stack && native.interface_index)
+    {
+#ifdef _WIN32
+        const auto index = ::htonl(*native.interface_index);
+        (void)::setsockopt(
+            socket.native_handle(),
+            IPPROTO_IP,
+            IP_UNICAST_IF,
+            reinterpret_cast<const char*>(&index),
+            sizeof(index)
+        );
+#else
+        const auto index = static_cast<int>(*native.interface_index);
+        (void)::setsockopt(socket.native_handle(), IPPROTO_IP, IP_BOUND_IF, &index, sizeof(index));
+#endif
+    }
+#endif
     if (egress->protect)
     {
         egress->protect(socket.native_handle());

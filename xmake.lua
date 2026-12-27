@@ -26,8 +26,10 @@ if os.scriptdir() == os.projectdir() then
 
     -- PACE's package recipe lives in tauCloud/tauRepo. For a local checkout set
     -- PACE_PACKAGE_SOURCEDIR=/path/to/PACE before `xmake f`.
-    add_repositories("tau-repo https://github.com/tauCloud/tauRepo.git")
-    add_requires("pace 1.3.4", {configs = {
+    local checkout = os.getenv("TAUCLOUD_LOCAL")
+    add_repositories(checkout and ("tau-local " .. path.join(checkout, "tauRepo"))
+                              or "tau-repo https://github.com/tauCloud/tauRepo.git")
+    add_requires("pace 1.3.7", {configs = {
         -- Optimize across QUIC transport and runtime boundaries on desktop macOS.
         lto = is_plat("macosx") and is_mode("release") or nil,
         cxxstandard = "cxx23", -- Match set_languages above. The PACE package defaults to cxx20.

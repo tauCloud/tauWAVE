@@ -383,6 +383,13 @@ void resolve_paths(config_fragment& part, const std::filesystem::path& base)
                     {
                         relative_path(route.files->root);
                     }
+                    if (route.readers)
+                    {
+                        for (auto& reader : *route.readers)
+                        {
+                            relative_path(reader.certificate_path);
+                        }
+                    }
                     if (route.origins)
                     {
                         for (auto& origin : *route.origins)

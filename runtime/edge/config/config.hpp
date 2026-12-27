@@ -332,6 +332,14 @@ struct directory_origin_config
     friend bool operator==(const directory_origin_config&, const directory_origin_config&) = default;
 };
 
+/// A read grant for one peer on one gateway route. The certificate supplies a public key.
+struct site_reader_config
+{
+    std::string node, certificate_path;
+    std::optional<std::int64_t> expires_at{};
+    friend bool operator==(const site_reader_config&, const site_reader_config&) = default;
+};
+
 /// A backend selected by HTTP Host and path, or by the server name in a TLS ClientHello.
 struct http_route_config
 {
@@ -347,6 +355,7 @@ struct http_route_config
     /// Ordered native TCP registrations. Only a currently authenticated origin may be selected.
     std::optional<std::vector<std::string>> tunnels{};
     std::optional<std::vector<directory_origin_config>> origins{};
+    std::optional<std::vector<site_reader_config>> readers{};
 
     friend bool operator==(const http_route_config&, const http_route_config&) = default;
 };

@@ -12,7 +12,12 @@ target("tau_runtime")
                   "edge/core/outbound/selector.cpp", "edge/core/outbound/urltest.cpp", "edge/core/outbound/proxy_io.cpp",
                   "edge/core/outbound/tls.cpp", "edge/core/outbound/vpn.cpp")
         add_files("edge/node/build.cpp", "edge/node/control.cpp", "edge/node/credentials.cpp", "edge/node/listeners.cpp", "edge/node/management.cpp", "edge/node/node.cpp", "edge/node/pipeline.cpp")
-        add_deps("tau_net", "tau_transfer_core", {public = true})
+        add_deps("tau_endpoint", "tau_transfer_core", {public = true})
+        if is_plat("windows", "mingw") then
+            -- find_interface_index resolves adapter aliases via IP Helper.
+            add_syslinks("iphlpapi", "ws2_32", {public = true})
+            add_defines("_WIN32_WINNT=0x0A00")
+        end
         if has_config("tide") then
             add_files("edge/core/outbound/anytls.cpp")
             add_deps("tau_gateway_tide", {public = true})
