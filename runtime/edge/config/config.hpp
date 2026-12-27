@@ -767,6 +767,16 @@ struct vnet_config
 /// The tag of the outbound used when a configuration declares none.
 inline constexpr std::string_view implicit_outbound_tag = "direct";
 
+#ifdef TAU_WITH_GATEWAY
+/// Optional local deployment references. Only the selected service parses its source file.
+struct delivery_config
+{
+    std::string service, instance, source;
+    std::uint64_t revision = 0;
+    friend bool operator==(const delivery_config&, const delivery_config&) = default;
+};
+#endif
+
 struct edge_config
 {
     node_config node;
@@ -787,6 +797,9 @@ struct edge_config
     std::optional<management_config> management;
     std::optional<wireguard_config> wireguard;
     std::optional<ikev2_config> ikev2;
+#ifdef TAU_WITH_GATEWAY
+    std::optional<std::vector<delivery_config>> delivery{};
+#endif
 
     friend bool operator==(const edge_config&, const edge_config&) = default;
 };

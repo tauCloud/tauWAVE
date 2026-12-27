@@ -45,6 +45,9 @@ struct config_fragment
     std::optional<management_config> management;
     std::optional<wireguard_config> wireguard;
     std::optional<ikev2_config> ikev2;
+#ifdef TAU_WITH_GATEWAY
+    std::optional<std::vector<delivery_config>> delivery;
+#endif
 };
 
 } // namespace detail
@@ -134,6 +137,9 @@ public:
         own("management", result_.management, std::move(part.management));
         own("wireguard", result_.wireguard, std::move(part.wireguard));
         own("ikev2", result_.ikev2, std::move(part.ikev2));
+#ifdef TAU_WITH_GATEWAY
+        append("delivery", result_.delivery, std::move(part.delivery));
+#endif
     }
 
     [[nodiscard]] edge_config& result() noexcept
