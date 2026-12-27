@@ -39,6 +39,9 @@ std::string join(const std::string_view (&set)[N])
 /// Reports `value` at `path` unless parse_duration() accepts it.
 void check_duration(std::vector<problem>& out, std::string path, std::string_view value);
 
+/// Only a literal loopback HTTP listener can receive requests from a shared Hysteria 2 socket.
+[[nodiscard]] bool valid_http3_gateway(std::string_view authority);
+
 /// A service required by a configured inbound, upstream or outbound, unless service selection is implicit.
 void require_service(std::vector<problem>& out, const node_config& node, std::string path, std::string_view service);
 /// Gateway destinations, upstream groups, active probes and the listeners that use them.

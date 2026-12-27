@@ -54,6 +54,17 @@ void check_server_tls(std::vector<problem>& out, const std::string& path, const 
     check_one_of(out, path, tls.key, "key", tls.key_path, "key_path");
 }
 
+bool valid_http3_gateway(std::string_view authority)
+{
+    const auto address = parse_listen(authority);
+    if (!address || !address->port || address->transport)
+    {
+        return false;
+    }
+    return authority == std::format("127.0.0.1:{}", address->port)
+           || authority == std::format("[::1]:{}", address->port);
+}
+
 void check_inbound_fields(std::vector<problem>& out, const std::string& path, const inbound_config& inbound)
 {
     const inbound_field fields[] = {
@@ -74,6 +85,7 @@ void check_inbound_fields(std::vector<problem>& out, const std::string& path, co
         {"congestion_control", inbound.congestion_control.has_value(), {"hysteria2"}},
         {"ignore_client_bandwidth", inbound.ignore_client_bandwidth.has_value(), {"hysteria2"}},
         {"masquerade", inbound.masquerade.has_value(), {"hysteria2"}},
+        {"http3_gateway", inbound.http3_gateway.has_value(), {"hysteria2"}},
     };
     for (const auto& field : fields)
     {
@@ -97,6 +109,17 @@ void check_inbound_fields(std::vector<problem>& out, const std::string& path, co
     if (inbound.shared_http3() && (inbound.obfs || inbound.masquerade))
     {
         out.push_back({path, "HTTP/3 sharing excludes obfs and masquerade"});
+    }
+    if (inbound.http3_gateway)
+    {
+        if (!valid_http3_gateway(*inbound.http3_gateway))
+        {
+            out.push_back({path + ".http3_gateway", "expected 127.0.0.1:port or [::1]:port with a nonzero port"});
+        }
+        if (inbound.obfs || inbound.masquerade || inbound.realm || inbound.shared_http3())
+        {
+            out.push_back({path + ".http3_gateway", "cannot combine with obfs, masquerade, realm or embedded sites"});
+        }
     }
     if (inbound.type == "hysteria2" && inbound.upstream_ca_file && !inbound.shared_http3())
     {

@@ -1,13 +1,13 @@
-# tauWAVE 0.1.0 Alpha 2
+# tauWAVE 0.1.0 Alpha 3
 
-Run proxy, VPN and virtual network services in a standalone `tauwave` process. A separate tauEDGE gateway can forward connections to it. Back up configuration, device, lease and usage state before testing an upgrade.
+Back up configuration, device, lease and usage state before testing an upgrade. Existing Hysteria 2 listeners keep their behavior unless HTTP/3 sharing is enabled.
 
-## Changes since [Alpha 1](https://github.com/tauCloud/tauWAVE/releases/tag/v0.1.0-alpha.1)
+## Changes since [Alpha 2](https://github.com/tauCloud/tauWAVE/releases/tag/v0.1.0-alpha.2)
 
-- `tauwave --features` reports the compiled services. The enrollment page and downloaded configuration now use the standalone product name.
-- The [server example](https://github.com/tauCloud/tauWAVE/blob/v0.1.0-alpha.2/examples/server.toml) allows one authenticated device to access a loopback TCP service on port 8080. Other destinations are blocked.
-- AnyTLS clients load custom CA certificates when the pipeline is built and share the resulting trust store across workers. An empty CA file fails configuration checks.
-- The shared runtime supports a gateway build with optional AnyTLS egress. A gateway can use that client without running WAVE proxy listeners. PORT and its configuration are only included when explicitly enabled.
+- A Hysteria 2 listener can now [share its UDP port with an HTTP/3 site](https://github.com/tauCloud/tauWAVE/blob/v0.1.0-alpha.3/README.md#share-one-udp-port-with-an-http3-site). Enable `http3_gateway` to stream public site requests to a separate, dedicated EDGE HTTP listener on loopback. WAVE terminates QUIC and retains `POST /auth`, including failed attempts.
+- WAVE filters Hysteria credentials and untrusted forwarding fields before forwarding website requests, including requests using the existing proxy masquerade option.
+- Replacing or removing the HTTP endpoint restarts its QUIC listener. Invalid reloads preserve the previous configuration. Loopback forwarding cannot be combined with obfuscation, realm rendezvous, inline sites or masquerade responses.
+- The shared runtime exposes the local region to EDGE and resolves directory and verification key paths relative to their configuration file. Directory-selected HTTP origins remain restricted to direct connections in a standalone gateway.
 
 ## Build and verify
 
@@ -24,4 +24,4 @@ xmake run tauwave check -c "$PWD"/examples/server.toml
 
 The default build reports `tauwave wave tide tun`. Server-side VNet forwarding uses FIN packet parsing and optional WireGuard Internet egress uses FIN's user-space stack. A client TUN device is opened only when configured. To embed tunnels, also check out [tauPORT](https://github.com/tauCloud/tauPORT/tree/v0.1.0-alpha.2) alongside WAVE and configure with `--tunnels=enabled`.
 
-IKEv2 remains experimental. APIs and configuration may change before stable release. AGPL-3.0-only with a separate commercial option. See the [build and licensing guide](https://github.com/tauCloud/tauWAVE/blob/v0.1.0-alpha.2/README.md).
+IKEv2 remains experimental. APIs and configuration may change before stable release. AGPL-3.0-only with a separate commercial option. See the [build and licensing guide](https://github.com/tauCloud/tauWAVE/blob/v0.1.0-alpha.3/README.md).

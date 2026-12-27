@@ -3,6 +3,7 @@
 // keys) are read here; their paths were made absolute against the configuration file when it was loaded.
 
 #include <pace/crypto/certificates.hpp>
+#include <pace/gateway/services.hpp>
 #include <pace/http_client/client.hpp>
 #include <pace/runtime/ascii.hpp>
 
@@ -12,6 +13,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include <edge/config/detail/checks.hpp>
 #include <edge/node/build.hpp>
 #include <edge/node/credentials.hpp>
 #include <tau/proxy/anytls/padding.hpp>
@@ -106,12 +108,105 @@ pace::task<pace::http::response> answer_with(pace::http::response response)
     co_return response;
 }
 
+// Never carry Hysteria credentials or client-supplied routing hints into an HTTP application.
+// CGI servers can treat underscores and hyphens as identical.
+void filter_site_fields(pace::http::header_map& fields)
+{
+    static constexpr std::string_view managed[] = {
+        "proxy",
+        "forwarded",
+        "x-forwarded",
+        "x-real-ip",
+        "x-client-ip",
+        "true-client-ip",
+        "cf-connecting-ip",
+        "x-original-url",
+        "x-rewrite-url",
+        "trailer",
+        "alt-svc"
+    };
+    fields.erase_if(
+        [](const auto& field)
+        {
+            auto name = pace::ascii::to_lower(field.name);
+            std::ranges::replace(name, '_', '-');
+            return std::ranges::find(managed, name) != std::end(managed) || name.starts_with("proxy-")
+                   || name.starts_with("x-forwarded-") || name.starts_with("hysteria-");
+        }
+    );
+}
+
+// TIDE owns POST /auth, including failures. Only its ordinary HTTP/3 handler reaches this
+// fixed origin. One proxy per listener keeps the connection pool bounded across QUIC peers.
+pace::http::handler gateway_handler(const std::string& authority)
+{
+    if (!config::detail::valid_http3_gateway(authority))
+    {
+        throw std::invalid_argument("http3_gateway requires a loopback HTTP listener");
+    }
+    pace::gateway::reverse_proxy_options options;
+    options.strip_prefix = false;
+    options.preserve_host = true;
+    options.max_tunnels = 0;
+    options.max_response_bytes = SIZE_MAX; // Stream through the limits set by the receiving gateway.
+    auto proxy = pace::gateway::reverse_proxy("/", {"http://" + authority}, options).as_handler();
+    return [proxy = std::move(proxy)](
+               pace::http::request request,
+               pace::http::body_reader& input,
+               pace::http::body_writer& output
+           ) -> pace::task<void>
+    {
+        if (pace::ascii::iequals(request.method, "CONNECT") || !request.connect_protocol.empty()
+            || request.form != pace::http::target_form::origin || !request.target.starts_with('/')
+            || request.target.starts_with("//"))
+        {
+            co_await output.start(pace::http::text("", 400), 0);
+            co_return;
+        }
+        filter_site_fields(request.headers);
+        filter_site_fields(request.trailers);
+        const auto* stream = pace::http::detail::select_stream(proxy, request);
+        if (!stream)
+        {
+            co_await output.start(pace::http::text("", 502), 0);
+            co_return;
+        }
+        // The reader's trailers are populated only when the upload reaches EOF.
+        pace::http::header_map trailers;
+        auto upload = pace::http::detail::body_access::reader(
+            [&]() -> pace::task<std::string>
+            {
+                auto chunk = co_await input.read();
+                if (chunk.empty())
+                {
+                    trailers = input.trailers();
+                    filter_site_fields(trailers);
+                }
+                co_return chunk;
+            },
+            trailers,
+            [&input] { input.abandon(); },
+            input.buffered_limit()
+        );
+        auto download = pace::http::detail::body_access::with_start(
+            output,
+            [&output](pace::http::response head, std::optional<std::size_t> length)
+            {
+                filter_site_fields(head.headers);
+                return output.start(std::move(head), length);
+            }
+        );
+        co_await (*stream)(std::move(request), upload, download);
+    };
+}
+
 /// The same path fetched from `base`, for masquerade type "proxy".
 pace::task<pace::http::response> fetch_from(std::string base, pace::http::request request)
 {
     pace::http::request outgoing;
     outgoing.method = request.method;
     outgoing.body = std::move(request.body);
+    filter_site_fields(request.headers);
     for (const auto& field : request.headers)
     {
         if (!pace::ascii::iequals(field.name, "host") && !field.name.starts_with(':'))
@@ -323,6 +418,11 @@ hysteria2_inbound_options make_hysteria2_inbound_options(const config::inbound_c
     if (inbound.masquerade)
     {
         options.server.masquerade = masquerade_handler(*inbound.masquerade);
+    }
+    if (inbound.http3_gateway)
+    {
+        options.server.website = [site = gateway_handler(*inbound.http3_gateway)](const pace::udp::endpoint&)
+        { return site; };
     }
     return options;
 }

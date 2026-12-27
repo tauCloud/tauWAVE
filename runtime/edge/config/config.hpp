@@ -324,6 +324,14 @@ struct http_cache_config
     friend bool operator==(const http_cache_config&, const http_cache_config&) = default;
 };
 
+/// A signed directory entry for a gateway origin.
+struct directory_origin_config
+{
+    std::string tag, node, peer, account, site, target, file, key_file;
+
+    friend bool operator==(const directory_origin_config&, const directory_origin_config&) = default;
+};
+
 /// A backend selected by HTTP Host and path, or by the server name in a TLS ClientHello.
 struct http_route_config
 {
@@ -338,6 +346,7 @@ struct http_route_config
     std::optional<http_cache_config> cache{};
     /// Ordered native TCP registrations. Only a currently authenticated origin may be selected.
     std::optional<std::vector<std::string>> tunnels{};
+    std::optional<std::vector<directory_origin_config>> origins{};
 
     friend bool operator==(const http_route_config&, const http_route_config&) = default;
 };
@@ -412,6 +421,8 @@ struct inbound_config
     std::optional<std::string> congestion_control{};
     /// hysteria2: the answer to anything but an authentication. Unset: 404 Not Found.
     std::optional<masquerade_config> masquerade;
+    /// hysteria2: delegate ordinary HTTP/3 requests to a fixed loopback HTTP listener.
+    std::optional<std::string> http3_gateway{};
 
     // ---- protocol sniffing of new sessions except reverse_proxy and tls_passthrough ----
     /// Sniff the protocol (TLS SNI, HTTP Host, QUIC, DNS, ...) for routing. Default: route.sniff, else false.

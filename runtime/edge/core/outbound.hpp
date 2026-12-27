@@ -53,6 +53,12 @@ class session_handler
 public:
     virtual ~session_handler() = default;
 
+    /// Locality preference for gateway origin selection in the active configuration.
+    [[nodiscard]] virtual std::string local_region() const
+    {
+        return {};
+    }
+
     /// On the listener context, select only authenticated, idle native TCP services.
     virtual std::optional<target> registered_origin(std::string_view) const
     {

@@ -1,6 +1,6 @@
 if os.scriptdir() == os.projectdir() then
     set_project("tauwave")
-    set_version("0.1.0-alpha.2")
+    set_version("0.1.0-alpha.3")
     set_xmakever("3.0.0")
 
     add_rules("mode.debug", "mode.release", "mode.releasedbg")
@@ -69,8 +69,19 @@ if os.scriptdir() == os.projectdir() then
         add_tests("server", {runargs = {"check", "-c", path.join(os.projectdir(), "examples", "server.toml")}})
         local features = get_config("tunnels") == "enabled" and "wave tide tun port" or "wave tide tun"
         add_tests("features", {runargs = "--features", pass_outputs = "tauwave " .. features .. "\n", plain = true})
-        add_tests("version", {runargs = "--version", pass_outputs = "tauwave 0.1.0-alpha.2\n", plain = true})
+        add_tests("version", {runargs = "--version", pass_outputs = "tauwave 0.1.0-alpha.3\n", plain = true})
     target_end()
+    if has_config("tests") then
+        target("tau_wave_runtime_tests")
+            set_kind("binary")
+            set_default(false)
+            add_files("tests/main.cpp", "runtime/tests/*.cpp")
+            add_deps("tau_runtime")
+            add_packages("doctest")
+            add_defines("DOCTEST_CONFIG_USE_STD_HEADERS")
+            add_tests("default")
+        target_end()
+    end
 end
 
 target("tau_wave_vnet")

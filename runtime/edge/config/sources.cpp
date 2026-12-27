@@ -383,6 +383,14 @@ void resolve_paths(config_fragment& part, const std::filesystem::path& base)
                     {
                         relative_path(route.files->root);
                     }
+                    if (route.origins)
+                    {
+                        for (auto& origin : *route.origins)
+                        {
+                            relative_path(origin.file);
+                            relative_path(origin.key_file);
+                        }
+                    }
                 }
             }
             if (inbound.tls)

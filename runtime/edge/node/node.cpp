@@ -220,6 +220,11 @@ public:
     {
     }
 
+    std::string local_region() const override
+    {
+        return owner_.current()->configuration().node.region;
+    }
+
     std::optional<target> registered_origin(std::string_view tag) const override
     {
 #ifdef TAU_WITH_PORT
@@ -236,8 +241,7 @@ public:
 #ifdef TAU_WITH_PORT
     std::optional<http_origin> select_origin(std::span<const std::string> tags, std::string_view path) const override
     {
-        const auto generation = owner_.current();
-        const auto& region = generation->configuration().node.region;
+        const auto region = local_region();
         std::optional<http_origin> selected;
         std::tuple<unsigned, bool, std::uint64_t> best{};
         for (const auto& tag : tags)
@@ -351,10 +355,14 @@ public:
 
     pace::task<std::unique_ptr<stream>> connect_stream(session_meta session, std::string host) override
     {
+#ifdef TAU_WITH_PORT
+        // Native PORT registrations also require a live handoff. In standalone gateways
+        // the publisher checks directory freshness and the router still enforces direct egress.
         if (!session.registered_origin.empty() && registered_origin(session.registered_origin) != session.destination)
         {
             throw std::system_error(std::make_error_code(std::errc::host_unreachable));
         }
+#endif
         auto generation = owner_.current();
         auto backend =
             co_await owner_.sessions_.connect_stream(generation->router(), std::move(session), std::move(host));
@@ -1194,7 +1202,10 @@ pace::task<apply_result> edge_node::apply_configuration(
         return item.type == "reverse_proxy"
                && (item.upstream_ca_file || item.client_ca_file || item.files
                    || (item.routes
-                       && std::ranges::any_of(*item.routes, [](const auto& route) { return route.files.has_value(); }))
+                       && std::ranges::any_of(
+                           *item.routes,
+                           [](const auto& route) { return route.files || route.origins; }
+                       ))
                    || (item.tls && item.tls->enabled.value_or(true)
                        && (item.tls->certificate_path || item.tls->key_path)));
     };
