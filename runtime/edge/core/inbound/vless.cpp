@@ -3,6 +3,8 @@
 #include <pace/runtime/operation.hpp>
 
 #include <algorithm>
+#include <chrono>
+#include <cstdint>
 #include <exception>
 #include <stdexcept>
 #include <string_view>
@@ -260,9 +262,11 @@ pace::task<void> vless_inbound::serve(pace::tcp::stream client, pace::deadline h
 {
     detail::prepare_proxy_sender(client);
     tau::proxy::connection_info from;
+    std::uint16_t peer_port = 0;
     try
     {
         const auto peer = client.remote_endpoint();
+        peer_port = peer.port;
         from = tau::proxy::connection_info::from(peer.address, peer.port);
     }
     catch (const std::system_error&) // NOLINT(bugprone-empty-catch): the source stays unknown
@@ -298,14 +302,50 @@ pace::task<void> vless_inbound::serve(pace::tcp::stream client, pace::deadline h
     {
         // Unauthenticated REALITY clients are spliced to dest inside accept(), for as long as they last, so its
         // handshake is not bounded here.
-        auto secured = co_await reality_->accept(std::move(client));
-        if (!secured)
+        // Correlate with the gateway's local TCP port on a direct path. Never
+        // include handshake material, user identifiers or exception messages.
+        const auto start = std::chrono::steady_clock::now();
+        auto trace = [&](std::string_view phase, std::string_view result, int code)
         {
-            co_return;
+            const auto elapsed = std::chrono::steady_clock::now() - start;
+            log::debug(
+                "reality_accept peer_port={} phase={} result={} elapsed_us={} code={}",
+                peer_port,
+                phase,
+                result,
+                std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count(),
+                code
+            );
+        };
+        bool established = false;
+        try
+        {
+            auto secured = co_await reality_->accept(std::move(client));
+            if (!secured)
+            {
+                trace("tls", "no_session", 0);
+                co_return;
+            }
+            established = true;
+            trace("tls", "ok", 0);
+            std::unique_ptr<tau::proxy::vless::xtls_connection> connection =
+                std::make_unique<guarded_xtls>(std::move(secured), guard);
+            rejected = co_await server_->serve(std::move(connection), from);
+            if (rejected)
+            {
+                trace("request", "rejected", 0);
+            }
         }
-        std::unique_ptr<tau::proxy::vless::xtls_connection> connection =
-            std::make_unique<guarded_xtls>(std::move(secured), guard);
-        rejected = co_await server_->serve(std::move(connection), from);
+        catch (const std::system_error& error)
+        {
+            trace(!established ? "tls" : (guard->armed ? "request" : "relay"), "error", error.code().value());
+            throw;
+        }
+        catch (...)
+        {
+            trace(!established ? "tls" : (guard->armed ? "request" : "relay"), "exception", 0);
+            throw;
+        }
     }
     else if (tls_ && server_->has_vision_users())
     {
