@@ -29,7 +29,7 @@ if os.scriptdir() == os.projectdir() then
     local checkout = os.getenv("TAUCLOUD_LOCAL")
     add_repositories(checkout and ("tau-local " .. path.join(checkout, "tauRepo"))
                               or "tau-repo https://github.com/tauCloud/tauRepo.git")
-    add_requires("pace 1.3.11", {configs = {
+    add_requires("pace 1.4.0", {configs = {
         -- Optimize across QUIC transport and runtime boundaries on desktop macOS.
         lto = is_plat("macosx") and is_mode("release") or nil,
         cxxstandard = "cxx23", -- Match set_languages above. The PACE package defaults to cxx20.
