@@ -38,7 +38,7 @@ The setting is off by default. Only `127.0.0.1:port` and `[::1]:port` with a non
 
 ## Build and test
 
-Use Xmake 3, a C++23 compiler and sibling [tauFIN](https://github.com/tauCloud/tauFIN/tree/v0.1.0-alpha.2) and [tauTIDE](https://github.com/tauCloud/tauTIDE/tree/v0.1.0-alpha.2) checkouts at `v0.1.0-alpha.2`. Override their paths with `--fin_dir` and `--tide_dir`. PACE is pinned to 1.3.10.
+Use Xmake 3, a C++23 compiler and sibling [tauFIN](https://github.com/tauCloud/tauFIN/tree/v0.1.0-alpha.2) and [tauTIDE](https://github.com/tauCloud/tauTIDE/tree/v0.1.0-alpha.2) checkouts at `v0.1.0-alpha.2`. Override their paths with `--fin_dir` and `--tide_dir`. PACE is pinned to 1.3.11.
 
 ```sh
 xmake f -c -m debug -y
