@@ -6,17 +6,17 @@
 
 > [0.1.0 Alpha 3](RELEASE_NOTES.md) 是测试预览版。IKEv2 仍处于实验阶段。升级前请备份配置、设备记录、租约和用量数据。
 
-## 启动本机代理
+## 试用本机订单看板
 
-如果 `PATH` 中已有 `tauwave`，请在仓库根目录运行以下命令。[教程](docs/tutorial/README.zh-CN.md)包含源码构建步骤和配套本机服务。
+用一个本机订单看板比较直连、SOCKS5 和 HTTP CONNECT。想知道代理地址和目标地址分别该填什么？先读[两个开发工具，共用一个本机代理](docs/tutorial/README.zh-CN.md)。
+
+在 Linux 或 macOS 上准备好 Python 3.9+、curl 和 `PATH` 中的 `tauwave`，从仓库根目录运行。需要编译程序时，见[源码构建](docs/BUILD.zh-CN.md)。
 
 ```sh
-tauwave --features
-tauwave check -c examples/client.toml
-tauwave run -c examples/client.toml
+python3 -I -B examples/loopback.py
 ```
 
-[客户端示例](examples/client.toml)在 `127.0.0.1:1080` 同时接收 HTTP 与 SOCKS 请求，直接连接目标。该入口没有认证，请保持回环监听。使用[服务端示例](examples/server.toml)前，先按 Ctrl+C 停止客户端，它们占用同一端口。
+示例在回环地址启动临时看板和 WAVE，验证三次响应后自动退出。只想手动启动代理时，运行 `tauwave run -c examples/client.toml`。该入口没有认证，请保持回环监听。
 
 ## 运行时
 
@@ -24,7 +24,7 @@ tauwave run -c examples/client.toml
 
 | 目标 | 从这里开始 |
 |---|---|
-| 只向指定设备开放本机服务 | [阅读服务端策略](docs/tutorial/README.zh-CN.md#3-读懂服务端策略) · [配置示例](examples/server.toml) |
+| 只向指定设备开放本机服务 | [阅读服务端策略](docs/tutorial/README.zh-CN.md#如果只允许访问看板怎么办) · [配置示例](examples/server.toml) |
 | 分配稳定的 IPv4 和 IPv6 地址 | [地址池](include/tau/wave/vnet/addressing.hpp) · [VNet 交换表](include/tau/wave/vnet/switch.hpp) |
 | 让已授权的设备建立连接 | [设备直连](PEER.zh-CN.md) · [C++ 适配器](include/tau/wave/peer_path.hpp) |
 | 管理设备注册与订阅 | `tauwave enroll` · [注册指南](https://github.com/tauCloud/tauEDGE/blob/main/docs/ENROLLMENT.md) |
@@ -45,7 +45,7 @@ WAVE 可以同时处理 Hysteria 2 和 HTTP/3 的 QUIC 与 TLS 连接。EDGE 用
 
 ## 构建与测试
 
-[源码教程](docs/tutorial/README.zh-CN.md#1-准备可执行文件)使用 Xmake 3、C++23 和 PACE 1.4.1 配方。配置好 FIN 与 TIDE 后，在相同终端运行完整测试。
+[源码教程](docs/BUILD.zh-CN.md)使用 Xmake 3、C++23 和 PACE 1.4.1 配方。配置好 FIN 与 TIDE 后，在相同终端运行完整测试。
 
 ```sh
 xmake build -a -y

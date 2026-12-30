@@ -1,80 +1,81 @@
-# Follow a request through tauWAVE
+# Two development tools, one local proxy
 
-[简体中文](README.zh-CN.md) · [Project home](../../README.md) · [Shared HTTP/3](../http3.md)
+[简体中文](README.zh-CN.md) · [Build from source](../BUILD.md) · [Project home](../../README.md)
 
-One process will serve a page on port 8080. A second process will accept SOCKS5 and HTTP CONNECT on port 1080. Compare three paths to the same page, then read a policy that limits which device can reach it.
+Your order dashboard runs on `127.0.0.1:8080`. One development tool speaks SOCKS5. The other needs an HTTP proxy. You want to give both tools the **same proxy address** without touching the dashboard or changing the system proxy.
 
-Use Linux or macOS with a POSIX shell, curl and Python 3.9 or newer. Start all three terminals at the repository root. Use an ordinary user account. The lab uses loopback only and leaves the system proxy, routes and TUN devices untouched.
-
-## 1. Prepare the executable
-
-**Terminal A** · If `tauwave` is on your `PATH`, run `WAVE=$(command -v tauwave)` and skip the build. Otherwise install Git, Xmake 3 and a C++23 toolchain. The commands below use the FIN, TIDE and registry revisions tested with WAVE commit `58d089d` and PACE 1.4.1.
-
-Start with a clean WAVE checkout. Run the clone commands once. Keep `TAUCLOUD_LOCAL` exported for later Xmake commands in this terminal.
-
-```sh
-export TAUCLOUD_LOCAL="$PWD/build/inputs"
-mkdir -p "$TAUCLOUD_LOCAL"
-for repo in tauFIN tauTIDE tauRepo
-do
-  git clone --no-checkout "https://github.com/tauCloud/$repo.git" "$TAUCLOUD_LOCAL/$repo"
-done
-git -C "$TAUCLOUD_LOCAL/tauFIN" checkout --detach d70aa094fdcb4401d7f848c3ceaffc6a7a54f060
-git -C "$TAUCLOUD_LOCAL/tauTIDE" checkout --detach a0a5ec3aefb171a6cbf5aaae0a44c412e92a9c6d
-git -C "$TAUCLOUD_LOCAL/tauRepo" checkout --detach 1dc7b795ba8f2af410d3f49719e8ed2cbe3522a9
-xmake f -P . -c -m release --fin_dir="$TAUCLOUD_LOCAL/tauFIN" --tide_dir="$TAUCLOUD_LOCAL/tauTIDE" -y
-xmake build -P . -j 3 -y tauwave
-WAVE=$(find "$PWD/build" -type f -name tauwave -print -quit)
-```
-
-The default sibling paths are `../tauFIN` and `../tauTIDE`. Here `--fin_dir` and `--tide_dir` select local copies under `build/inputs`. `TAUCLOUD_LOCAL` points to the parent of the `tauRepo` recipe directory. If multiple builds exist, set `WAVE` to the absolute path of the one you intend to test.
-
-Check the binary and both configurations before starting a process.
-
-```sh
-"$WAVE" --features
-"$WAVE" check -c examples/client.toml
-"$WAVE" check -c examples/server.toml
-```
-
-The default build reports `tauwave wave tide tun`. The checks report one inbound each, with one outbound in [client.toml](../../examples/client.toml) and two in [server.toml](../../examples/server.toml). These checks do not open a listener.
-
-## 2. Compare three paths
-
-**Terminal B** · Serve only a temporary page. Leave this process running.
-
-```sh
-site=$(mktemp -d)
-printf '%s\n' 'hello from wave' > "$site/index.html"
-python3 -m http.server 8080 --bind 127.0.0.1 --directory "$site"
-```
-
-**Terminal A** · Start the mixed listener. Look for `mixed inbound listening on 127.0.0.1:1080`. The sample has no authentication. Keep the loopback address.
-
-```sh
-"$WAVE" run -c examples/client.toml
-```
-
-**Terminal C** · Try the origin directly, then use SOCKS5 and finally HTTP CONNECT.
-
-```sh
-curl --noproxy '*' -fsS http://127.0.0.1:8080/
-curl --noproxy '' -fsS --proxy socks5://127.0.0.1:1080 http://127.0.0.1:8080/
-curl --noproxy '' -fsS --proxy http://127.0.0.1:1080 --proxytunnel http://127.0.0.1:8080/
-```
-
-Each command prints `hello from wave`. Terminal B should show three successful GET requests. The first command ignores any configured proxy. The empty `--noproxy` value in the next two prevents a local `NO_PROXY` rule from bypassing your chosen listener.
-
-Stop A with Ctrl+C and repeat the first two requests in C. The direct request still succeeds. The second should fail to connect to port 1080. This confirms which path used WAVE. Stop B with Ctrl+C.
-
-## 3. Read the server policy
+Use `127.0.0.1:1080` as the proxy address in both tools. Keep `http://127.0.0.1:8080/orders` as the URL you request. Those two port numbers have different jobs.
 
 ![Compare the mixed client listener with a server listener that requires a matching account and device.](../diagrams/access.svg)
 
-The examples use the same loopback port, so they run separately. Open [server.toml](../../examples/server.toml) and read the rule in three steps.
+## Why the same port works
 
-1. `[[inbound.users]]` associates the example user with account `team` and device `laptop`. The account permits 16 sessions and the user permits 8.
-2. `[[route.rules]]` requires the `office-proxy` inbound, TCP, that account and device, IP `127.0.0.1/32` and port `8080`. The matching outbound is `local-service`.
-3. `[route]` sets `final = "deny"`. An unmatched destination reaches the `block` outbound.
+Follow the top row of the diagram. These are the two parts of [client.toml](../../examples/client.toml) that determine the request path.
 
-The example password is public. Replace it before deployment. Keep plaintext SOCKS credentials off untrusted networks. For the next step, see [peer paths](../../PEER.md) or [sharing HTTP/3 with EDGE](../http3.md).
+```toml
+[[inbound]]
+tag = "local"
+type = "mixed"
+listen = "127.0.0.1:1080"
+
+[[outbound]]
+tag = "direct"
+type = "direct"
+```
+
+**The tool connects to WAVE.** `listen` tells WAVE where to accept connections. `mixed` lets it understand both SOCKS5 and HTTP CONNECT. The tool’s proxy setting selects the handshake. In either case the tool asks WAVE to open a connection to `127.0.0.1:8080`.
+
+**WAVE connects to the dashboard.** The only outbound is `direct`. WAVE opens a second TCP connection to the requested destination. The tool sends `GET /orders` over the established path. The page travels back along both connections.
+
+This explains why `8080` appears nowhere in the file. The application supplies the destination. A different application could request another service. Keep this unauthenticated example on loopback.
+
+## See it in one terminal
+
+On Linux or macOS, start at the repository root with Python 3.9+, curl and `tauwave` on your `PATH`. Leave TCP ports 1080 and 8080 free. If you built WAVE locally, use the [build guide](../BUILD.md) to pass the executable path.
+
+```sh
+python3 -I -B examples/loopback.py
+```
+
+The [demo](../../examples/loopback.py) starts a temporary dashboard, uses curl in place of the two tools and shuts down both processes. Find these three lines among the logs.
+
+```text
+direct         orders: 3
+SOCKS5         orders: 3
+HTTP CONNECT   orders: 3
+```
+
+The first request finishes **before WAVE starts**. It proves the dashboard works on its own. The next two take different paths through port 1080 to the same page. If only the first succeeds, check the WAVE startup message and make sure the inbound still uses `mixed`.
+
+**Try one change.** In a clean copy of [client.toml](../../examples/client.toml), change only `type = "mixed"` to `type = "socks"` and repeat the command. The direct and SOCKS5 lines should still appear. HTTP CONNECT should fail at the listener. Restore `mixed` and verify all three lines again.
+
+## What if only the dashboard should be reachable?
+
+The top row solved a protocol problem. The bottom row solves a permission problem. Suppose a laptop should reach the dashboard on 8080 but should never use the proxy to reach the local admin service on 8081.
+
+Switch to [server.toml](../../examples/server.toml) for this case. The two examples bind the same port, so run them separately. The server uses a SOCKS listener. Its user entry assigns the authenticated session to account `team` and device `laptop`. The following rule uses those identities.
+
+```toml
+[route]
+final = "deny"
+
+[[route.rules]]
+inbound = ["office-proxy"]
+network = ["tcp"]
+account_id = ["team"]
+device_id = ["laptop"]
+ip_cidr = ["127.0.0.1/32"]
+port = [8080]
+outbound = "local-service"
+```
+
+Trace two requests from that device. `local-service` and `deny` are the tags of the two outbounds defined earlier in the file.
+
+| TCP destination | Decision |
+|---|---|
+| `127.0.0.1:8080` | Every condition matches. `local-service` opens a direct connection to the dashboard. |
+| `127.0.0.1:8081` | The port differs. No other rule matches, so `final` selects `deny`, the blocking outbound. |
+
+Here `127.0.0.1` refers to the machine running WAVE. If you move the proxy to another host, revisit the destination rule. The rule limits connections through this proxy only. The dashboard still needs its own access policy.
+
+The sample password is public. Replace it before deployment and keep plaintext SOCKS credentials off untrusted networks. For a different use case, see [how to share HTTP/3 with EDGE](../http3.md).

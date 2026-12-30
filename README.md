@@ -6,17 +6,17 @@ English · [简体中文](README.zh-CN.md)　|　[Hands-on tutorial](docs/tutori
 
 > [0.1.0 Alpha 3](RELEASE_NOTES.md) is a testing preview. IKEv2 remains experimental. Back up configuration, device records, leases and usage data before upgrading.
 
-## Run a local proxy
+## Try the local dashboard
 
-With `tauwave` on your `PATH`, run these commands at the repository root. For a source build and a local service to test against, follow the [tutorial](docs/tutorial/README.md).
+Compare direct access, SOCKS5 and HTTP CONNECT against one local dashboard. [The tutorial](docs/tutorial/README.md) shows which address belongs in the proxy setting and which belongs in the URL.
+
+On Linux or macOS, use Python 3.9+, curl and `tauwave` on your `PATH`. Run this command at the repository root. Need an executable? See [Build from source](docs/BUILD.md).
 
 ```sh
-tauwave --features
-tauwave check -c examples/client.toml
-tauwave run -c examples/client.toml
+python3 -I -B examples/loopback.py
 ```
 
-The [client example](examples/client.toml) opens a mixed HTTP and SOCKS listener on `127.0.0.1:1080` with direct egress. It has no authentication. Keep it on loopback and stop it with Ctrl+C before using the [server example](examples/server.toml), which uses the same port.
+The example starts a temporary page and WAVE on loopback, checks three responses and exits. To run just the proxy, use `tauwave run -c examples/client.toml`. Keep this unauthenticated listener on loopback.
 
 ## Runtime
 
@@ -24,7 +24,7 @@ The [client example](examples/client.toml) opens a mixed HTTP and SOCKS listener
 
 | What you need | Where to start |
 |---|---|
-| Restrict a local service to one device | [Read the server policy](docs/tutorial/README.md#3-read-the-server-policy) · [Example](examples/server.toml) |
+| Restrict a local service to one device | [Read the server policy](docs/tutorial/README.md#what-if-only-the-dashboard-should-be-reachable) · [Example](examples/server.toml) |
 | Assign stable IPv4 and IPv6 addresses | [Address pools](include/tau/wave/vnet/addressing.hpp) · [VNet switch](include/tau/wave/vnet/switch.hpp) |
 | Connect authorized peers | [Peer paths](PEER.md) · [C++ adapter](include/tau/wave/peer_path.hpp) |
 | Manage device enrollment and subscriptions | `tauwave enroll` · [Enrollment guide](https://github.com/tauCloud/tauEDGE/blob/main/docs/ENROLLMENT.md) |
@@ -45,7 +45,7 @@ Follow the [two-process configuration](docs/http3.md) for listener settings, the
 
 ## Build and test
 
-The [source tutorial](docs/tutorial/README.md#1-prepare-the-executable) uses Xmake 3, C++23 and the PACE 1.4.1 recipe. With FIN and TIDE configured, run the full test suite from the same shell.
+The [source tutorial](docs/BUILD.md) uses Xmake 3, C++23 and the PACE 1.4.1 recipe. With FIN and TIDE configured, run the full test suite from the same shell.
 
 ```sh
 xmake build -a -y
