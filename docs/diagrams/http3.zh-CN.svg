@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="250" viewBox="0 0 860 250" role="img" aria-labelledby="t d">
+<title id="t">共用 UDP 端口</title>
+<desc id="d">tauWAVE 处理两种协议的 QUIC。Hysteria 2 由它认证，网站请求经回环 HTTP 交给 tauEDGE。</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-size: 15px; fill: #1f2328 }
+  .b { font-weight: 600 } .s { font-size: 13.5px; fill: #59636e } .r { fill: #c4320a } .m { text-anchor: middle } .e { text-anchor: end }
+  .bg { fill: #ffffff } .zone { fill: #f6f8fa; stroke: #d1d9e0 } .box { fill: #ffffff; stroke: #818b98 } .new { fill: #fff1ec; stroke: #c4320a; stroke-width: 1.8 }
+  .opt { stroke-dasharray: 5 4 } .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 6px; stroke-linejoin: round } .zh { stroke: #f6f8fa }
+  path { fill: none; stroke: #59636e; stroke-width: 1.8 } path.r { fill: none; stroke: #c4320a } .life { stroke: #d1d9e0; stroke-width: 1.4 } .reply { stroke-dasharray: 6 4 }
+  .ai { fill: #59636e; stroke: none } .ar { fill: #c4320a; stroke: none } circle { fill: #59636e } circle.r { fill: #c4320a }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #f0f6fc } .s { fill: #9198a1 } .r { fill: #ff8a6b } .bg { fill: #0d1117 } .zone { fill: #161b22; stroke: #3d444d }
+    .box { fill: #0d1117; stroke: #6e7681 } .new { fill: #2b1712; stroke: #ff8a6b } .halo { stroke: #0d1117 } .zh { stroke: #161b22 }
+    path { stroke: #9198a1 } path.r { stroke: #ff8a6b } .life { stroke: #3d444d } .ai { fill: #9198a1 } .ar { fill: #ff8a6b } circle { fill: #9198a1 } circle.r { fill: #ff8a6b }
+  }
+</style>
+<defs>
+<marker id="i" markerWidth="11" markerHeight="11" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" class="ai"/></marker>
+<marker id="r" markerWidth="11" markerHeight="11" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" class="ar"/></marker>
+</defs>
+<rect width="860" height="250" class="bg"/>
+<rect x="10" y="40" width="150" height="56" rx="6" class="box"/>
+<text x="85.0" y="73.0" class="b m">Hysteria 2 客户端</text>
+<rect x="10" y="150" width="150" height="56" rx="6" class="box"/>
+<text x="85.0" y="173.0" class="b m">浏览器</text>
+<text x="85.0" y="193.0" class="s m">HTTP/3</text>
+<rect x="270" y="16" width="270" height="214" rx="10" class="zone"/>
+<text x="284" y="40" class="b">tauWAVE</text>
+<text x="526" y="40" class="s e">UDP 443</text>
+<rect x="290" y="56" width="230" height="56" rx="6" class="box"/>
+<text x="405" y="89" class="m">Hysteria 2 认证</text>
+<rect x="290" y="150" width="230" height="56" rx="6" class="box"/>
+<text x="405" y="183" class="m">网站请求</text>
+<path d="M160 68H283" class="" marker-end="url(#i)"/>
+<path d="M160 178H283" class="" marker-end="url(#i)"/>
+<path d="M520 178H673" class="" marker-end="url(#i)"/>
+<text x="604" y="168" class="halo m s">本机 HTTP</text>
+<rect x="680" y="150" width="170" height="56" rx="6" class="box"/>
+<text x="765.0" y="173.0" class="b m">tauEDGE</text>
+<text x="765.0" y="193.0" class="s m">127.0.0.1:8080</text>
+<path d="M520 84H673" class="" marker-end="url(#i)"/>
+<rect x="680" y="56" width="170" height="56" rx="6" class="box"/>
+<text x="765.0" y="89.0" class="b m">代理目标</text>
+</svg>

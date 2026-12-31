@@ -1,10 +1,10 @@
 # Build tauWAVE from source
 
-[简体中文](BUILD.zh-CN.md) · [Local tutorial](tutorial/README.md) · [Project home](../README.md)
+[简体中文](BUILD.zh-CN.md) · [Local proxy](tutorial/README.md) · [tauWAVE](../README.md)
 
-Start in the repository root on Linux or macOS. If `tauwave` is on your `PATH`, run `WAVE=$(command -v tauwave)` and skip the build. Otherwise install Git, Xmake 3 and a C++23 toolchain. The commands below use the FIN, TIDE and registry revisions tested with WAVE commit `58d089d` and PACE 1.4.1.
+Start in the repository root on Linux or macOS. If `tauwave` is on your `PATH`, run `WAVE=$(command -v tauwave)` and skip the build. Otherwise install Git, Xmake 3 and a C++23 toolchain. The commands below use the tauFIN, tauTIDE and registry revisions tested with tauWAVE commit `58d089d` and PACE 1.4.1.
 
-Start with a clean WAVE checkout. Run the clone commands once. Keep `TAUCLOUD_LOCAL` exported for later Xmake commands in this terminal.
+Start with a clean tauWAVE checkout. Run the clone commands once. Keep `TAUCLOUD_LOCAL` exported for later Xmake commands in this terminal.
 
 ```sh
 export TAUCLOUD_LOCAL="$PWD/build/inputs"
@@ -35,7 +35,7 @@ Check the binary and both configurations before starting a process.
 
 The default build reports `tauwave wave tide tun`. The checks report one inbound each, with one outbound in [client.toml](../examples/client.toml) and two in [server.toml](../examples/server.toml). These checks do not open a listener.
 
-Run the [tutorial](tutorial/README.md) with the executable you just built.
+Then run the [local proxy](tutorial/README.md) demo with the program you just built.
 
 ```sh
 python3 -I -B examples/loopback.py --wave "$WAVE"

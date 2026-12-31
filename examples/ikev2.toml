@@ -1,0 +1,37 @@
+# Loopback only. These public demo PSKs must be replaced before deployment. See docs/IPSEC.zh-CN.md.
+[node]
+id = "ike-demo"
+services = ["vpn", "vnet"]
+
+[ikev2]
+listen = "127.0.0.1:14500/udp"
+# For bare IKE_SA_INIT on a second port, set init_port. Standard ports are 500 and 4500.
+# init_port = 15000
+auth = "psk"
+responder_id = "edge"
+cipher = "aes-gcm"
+aes_bits = 256
+# Optional, negotiate mobility before moving the ESP endpoint.
+# mobike = true
+# dpd_interval = "15s"
+# child_rekey_interval = "20m"
+# ike_rekey_interval = "45m"
+mtu = 1400
+idle_timeout = "5m"
+lifetime = "1h"
+
+[[ikev2.peers]]
+account_id = "team"
+device_id = "phone"
+key_id = "alice"
+address = "10.23.0.1"
+partner = "laptop"
+psk_file = "tls/example-ike-alice.psk"
+
+[[ikev2.peers]]
+account_id = "team"
+device_id = "laptop"
+key_id = "bob"
+address = "10.23.0.2"
+partner = "phone"
+psk_file = "tls/example-ike-bob.psk"

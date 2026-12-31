@@ -1,61 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="768" height="356.8" viewBox="0 0 960 446" role="img" aria-labelledby="title desc">
-<title id="title">tauWAVE · Local request paths / 本机请求路径</title>
-<desc id="desc">Two alternative loopback configurations. The server limits access to a single TCP destination. / 两份本机配置分别运行，服务端仅允许一个 TCP 目标。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="384" viewBox="0 0 860 384" role="img" aria-labelledby="t d">
+<title id="t">tauWAVE architecture</title>
+<desc id="d">Clients connect with a proxy or VPN protocol. tauWAVE signs in the user or device, applies account policy, then connects out or forwards packets between devices.</desc>
 <style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-size: 15px; fill: #1f2328 }
+  .b { font-weight: 600 } .s { font-size: 13.5px; fill: #59636e } .r { fill: #c4320a } .m { text-anchor: middle } .e { text-anchor: end }
+  .bg { fill: #ffffff } .zone { fill: #f6f8fa; stroke: #d1d9e0 } .box { fill: #ffffff; stroke: #818b98 } .new { fill: #fff1ec; stroke: #c4320a; stroke-width: 1.8 }
+  .opt { stroke-dasharray: 5 4 } .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 6px; stroke-linejoin: round } .zh { stroke: #f6f8fa }
+  path { fill: none; stroke: #59636e; stroke-width: 1.8 } path.r { fill: none; stroke: #c4320a } .life { stroke: #d1d9e0; stroke-width: 1.4 } .reply { stroke-dasharray: 6 4 }
+  .ai { fill: #59636e; stroke: none } .ar { fill: #c4320a; stroke: none } circle { fill: #59636e } circle.r { fill: #c4320a }
   @media (prefers-color-scheme: dark) {
-    [fill="#1b1b19"] { fill: #f0f3f6 }
-    [fill="#45443f"] { fill: #c7cdd4 }
-    [fill="#ae3018"] { fill: #ff8065 }
-    [fill="#fff"] { fill: #0d1117 }
-    [stroke="#1b1b19"] { stroke: #f0f3f6 }
-    [stroke="#45443f"] { stroke: #c7cdd4 }
-    [stroke="#898883"] { stroke: #87919c }
-    [stroke="#ae3018"] { stroke: #ff8065 }
+    text { fill: #f0f6fc } .s { fill: #9198a1 } .r { fill: #ff8a6b } .bg { fill: #0d1117 } .zone { fill: #161b22; stroke: #3d444d }
+    .box { fill: #0d1117; stroke: #6e7681 } .new { fill: #2b1712; stroke: #ff8a6b } .halo { stroke: #0d1117 } .zh { stroke: #161b22 }
+    path { stroke: #9198a1 } path.r { stroke: #ff8a6b } .life { stroke: #3d444d } .ai { fill: #9198a1 } .ar { fill: #ff8a6b } circle { fill: #9198a1 } circle.r { fill: #ff8a6b }
   }
 </style>
 <defs>
-<marker id="ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#45443f"/></marker>
-<marker id="accent" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ae3018"/></marker>
+<marker id="i" markerWidth="11" markerHeight="11" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" class="ai"/></marker>
+<marker id="r" markerWidth="11" markerHeight="11" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" class="ar"/></marker>
 </defs>
-<rect x="0" y="0" width="960" height="446" fill="#fff"/>
-<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif">
-<text x="28" y="42" text-anchor="start" font-weight="700" font-size="16" fill="#ae3018">FIG. 01</text>
-<text x="116" y="43" text-anchor="start" font-weight="700" font-size="22" fill="#1b1b19">Local request paths   /   本机请求路径</text>
-<text x="930" y="43" text-anchor="end" font-weight="700" font-size="17" fill="#1b1b19">tauWAVE</text>
-<path d="M28 57H930" fill="none" stroke="#1b1b19" stroke-width="1.5"/>
-<text x="28" y="95" text-anchor="start" font-weight="600" font-size="18" fill="#1b1b19">client.toml    /    Mixed listener   ·   混合入口</text>
-<rect x="28" y="112" width="216" height="78" fill="#fff" stroke="#898883" stroke-width="1.2"/>
-<text x="136" y="146" text-anchor="middle" font-weight="700" font-size="20" fill="#1b1b19">curl</text>
-<text x="136" y="171" text-anchor="middle" font-weight="400" font-size="16" fill="#45443f">SOCKS5 · CONNECT</text>
-<rect x="332" y="112" width="281" height="78" fill="#fff" stroke="#1b1b19" stroke-width="1.2"/>
-<rect x="332" y="112" width="4" height="78" fill="#ae3018"/>
-<text x="472.5" y="146" text-anchor="middle" font-weight="700" font-size="20" fill="#1b1b19">tauwave   ·   1080</text>
-<text x="472.5" y="171" text-anchor="middle" font-weight="400" font-size="16" fill="#45443f">Mixed  /  混合入口</text>
-<rect x="702" y="112" width="230" height="78" fill="#fff" stroke="#898883" stroke-width="1.2"/>
-<text x="817" y="146" text-anchor="middle" font-weight="700" font-size="20" fill="#1b1b19">HTTP   ·   8080</text>
-<text x="817" y="171" text-anchor="middle" font-weight="400" font-size="16" fill="#45443f">Local service  /  本机服务</text>
-<path d="M244 151H328" fill="none" stroke="#45443f" stroke-width="1.8" marker-end="url(#ink)"/>
-<path d="M613 151H698" fill="none" stroke="#ae3018" stroke-width="1.8" marker-end="url(#accent)"/>
-<text x="657" y="136" text-anchor="middle" font-weight="600" font-size="15" fill="#ae3018">direct</text>
-<path d="M28 220H932" stroke="#898883" stroke-dasharray="6 5"/>
-<text x="28" y="253" text-anchor="start" font-weight="600" font-size="18" fill="#1b1b19">server.toml    /    Restricted listener   ·   限定目标</text>
-<rect x="28" y="298" width="216" height="78" fill="#fff" stroke="#898883" stroke-width="1.2"/>
-<text x="136" y="332" text-anchor="middle" font-weight="700" font-size="20" fill="#1b1b19">SOCKS5   ·   1080</text>
-<text x="136" y="357" text-anchor="middle" font-weight="400" font-size="16" fill="#45443f">Account  /  账号认证</text>
-<rect x="332" y="298" width="281" height="78" fill="#fff" stroke="#1b1b19" stroke-width="1.2"/>
-<rect x="332" y="298" width="4" height="78" fill="#ae3018"/>
-<text x="472.5" y="332" text-anchor="middle" font-weight="700" font-size="20" fill="#1b1b19">team  /  laptop</text>
-<text x="472.5" y="357" text-anchor="middle" font-weight="400" font-size="16" fill="#45443f">Check route  /  匹配路由</text>
-<rect x="702" y="248" width="230" height="78" fill="#fff" stroke="#898883" stroke-width="1.2"/>
-<text x="817" y="282" text-anchor="middle" font-weight="700" font-size="20" fill="#1b1b19">127.0.0.1:8080</text>
-<text x="817" y="307" text-anchor="middle" font-weight="400" font-size="16" fill="#45443f">TCP   /   local-service</text>
-<rect x="702" y="350" width="230" height="78" fill="#fff" stroke="#898883" stroke-width="1.2"/>
-<text x="817" y="384" text-anchor="middle" font-weight="700" font-size="20" fill="#1b1b19">deny</text>
-<text x="817" y="409" text-anchor="middle" font-weight="400" font-size="16" fill="#45443f">Block  /  拒绝</text>
-<path d="M244 337H328" fill="none" stroke="#45443f" stroke-width="1.8" marker-end="url(#ink)"/>
-<path d="M613 337H652V287H698" fill="none" stroke="#ae3018" stroke-width="1.8" marker-end="url(#accent)"/>
-<path d="M652 337V389H698" fill="none" stroke="#45443f" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#ink)"/>
-<text x="655" y="274" text-anchor="middle" font-weight="600" font-size="15" fill="#ae3018">Match</text>
-<text x="630" y="414" text-anchor="middle" font-weight="500" font-size="15" fill="#1b1b19">Fallback</text>
-</g>
+<rect width="860" height="384" class="bg"/>
+<rect x="10" y="150" width="100" height="60" rx="6" class="box"/>
+<text x="60.0" y="185.0" class="b m">Devices</text>
+<path d="M110 180H145" class="" marker-end="url(#i)"/>
+<rect x="152" y="16" width="530" height="340" rx="10" class="zone"/>
+<text x="166" y="40" class="b">tauWAVE</text>
+<text x="668" y="40" class="s e">one process</text>
+<text x="243.0" y="68" class="b m">Listeners</text>
+<rect x="168" y="82" width="150" height="42" rx="6" class="box"/>
+<text x="243.0" y="108" class="m">SOCKS · HTTP</text>
+<rect x="168" y="135" width="150" height="42" rx="6" class="box"/>
+<text x="243.0" y="161" class="m">AnyTLS</text>
+<rect x="168" y="188" width="150" height="42" rx="6" class="box"/>
+<text x="243.0" y="214" class="m">VLESS · REALITY</text>
+<rect x="168" y="241" width="150" height="42" rx="6" class="box"/>
+<text x="243.0" y="267" class="m">Hysteria 2</text>
+<rect x="168" y="294" width="150" height="42" rx="6" class="box"/>
+<text x="243.0" y="320" class="m">WireGuard · IKEv2</text>
+<text x="417.0" y="68" class="b m">Identity and policy</text>
+<rect x="342" y="82" width="150" height="42" rx="6" class="box"/>
+<text x="417.0" y="108" class="m">User or device</text>
+<rect x="342" y="135" width="150" height="42" rx="6" class="box"/>
+<text x="417.0" y="161" class="m">Account</text>
+<rect x="342" y="188" width="150" height="42" rx="6" class="box"/>
+<text x="417.0" y="214" class="m">Quota</text>
+<rect x="342" y="241" width="150" height="42" rx="6" class="box"/>
+<text x="417.0" y="267" class="m">Route rules</text>
+<text x="591.0" y="68" class="b m">Outbounds</text>
+<rect x="516" y="82" width="150" height="42" rx="6" class="box"/>
+<text x="591.0" y="108" class="m">Direct</text>
+<rect x="516" y="135" width="150" height="42" rx="6" class="box"/>
+<text x="591.0" y="161" class="m">Another proxy</text>
+<rect x="516" y="188" width="150" height="42" rx="6" class="box"/>
+<text x="591.0" y="214" class="m">Device network</text>
+<rect x="516" y="241" width="150" height="42" rx="6" class="box"/>
+<text x="591.0" y="267" class="m">Block</text>
+<text x="330" y="68" class="s m">→</text>
+<text x="504" y="68" class="s m">→</text>
+<path d="M682 103H711" class="" marker-end="url(#i)"/>
+<rect x="718" y="78" width="132" height="50" rx="6" class="box"/>
+<text x="784" y="108" class="m">Destinations</text>
+<path d="M682 209H711" class="" marker-end="url(#i)"/>
+<rect x="718" y="184" width="132" height="50" rx="6" class="box"/>
+<text x="784" y="214" class="m">Other devices</text>
 </svg>

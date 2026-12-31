@@ -1,59 +1,53 @@
 # tauWAVE
 
-[English](README.md) · 简体中文　|　[动手教程](docs/tutorial/README.zh-CN.md) · [设备直连](PEER.zh-CN.md) · [版本说明](RELEASE_NOTES.md)
+[English](README.md) · 简体中文 · [版本说明](RELEASE_NOTES.md)
 
-**Wide-area Access and Virtualization Engine** · tauWAVE 提供代理接入、VPN 端点和按账号隔离的虚拟网络。同一个 `tauwave` 可执行文件读取不同的 TOML 配置，分别承担客户端或服务端角色。
+代理接入、VPN 和设备组网，由同一个 `tauwave` 程序提供，按账号和设备管理权限。
 
-> [0.1.0 Alpha 3](RELEASE_NOTES.md) 是测试预览版。IKEv2 仍处于实验阶段。升级前请备份配置、设备记录、租约和用量数据。
+![用户设备通过 SOCKS、HTTP、AnyTLS、VLESS、Hysteria 2、WireGuard 或 IKEv2 接入。tauWAVE 识别账号和设备，按配额和路由规则决定直连、转给下一级代理、进入设备组网或拒绝。](docs/diagrams/access.zh-CN.svg)
 
-## 试用本机订单看板
+客户端和服务端是同一个程序，区别只在配置文件。
 
-用一个本机订单看板比较直连、SOCKS5 和 HTTP CONNECT。想知道代理地址和目标地址分别该填什么？先读[两个开发工具，共用一个本机代理](docs/tutorial/README.zh-CN.md)。
+## 快速开始
 
-在 Linux 或 macOS 上准备好 Python 3.9+、curl 和 `PATH` 中的 `tauwave`，从仓库根目录运行。需要编译程序时，见[源码构建](docs/BUILD.zh-CN.md)。
-
-```sh
-python3 -I -B examples/loopback.py
-```
-
-示例在回环地址启动临时看板和 WAVE，验证三次响应后自动退出。只想手动启动代理时，运行 `tauwave run -c examples/client.toml`。该入口没有认证，请保持回环监听。
-
-## 运行时
-
-![本机请求经混合入口和路由到达 HTTP 服务。服务端配置按认证后的账号、设备和目标选择出站。](docs/diagrams/access.svg)
-
-| 目标 | 从这里开始 |
-|---|---|
-| 只向指定设备开放本机服务 | [阅读服务端策略](docs/tutorial/README.zh-CN.md#如果只允许访问看板怎么办) · [配置示例](examples/server.toml) |
-| 分配稳定的 IPv4 和 IPv6 地址 | [地址池](include/tau/wave/vnet/addressing.hpp) · [VNet 交换表](include/tau/wave/vnet/switch.hpp) |
-| 让已授权的设备建立连接 | [设备直连](PEER.zh-CN.md) · [C++ 适配器](include/tau/wave/peer_path.hpp) |
-| 管理设备注册与订阅 | `tauwave enroll` · [注册指南](https://github.com/tauCloud/tauEDGE/blob/main/docs/ENROLLMENT.md) |
-| 配置 VPN 与设备组网 | [WireGuard](https://github.com/tauCloud/tauEDGE/blob/main/docs/WIREGUARD.md) · [IKEv2/IPsec](https://github.com/tauCloud/tauEDGE/blob/main/docs/IPSEC.md) · [VNet](https://github.com/tauCloud/tauEDGE/blob/main/docs/NETWORKS.md) |
-| 配置配额与统计用量 | [账号策略与上报](https://github.com/tauCloud/tauEDGE/blob/main/docs/CONTROL.md) · [本机管理](https://github.com/tauCloud/tauEDGE/blob/main/docs/MANAGEMENT.md) |
-
-[运行时](runtime/edge/)保留早期 EDGE 部署的 C++ 命名空间、接入配置字段和命令行约定。迁移时把网站监听、缓存和公网转发交给独立的 [tauEDGE](https://github.com/tauCloud/tauEDGE) 进程。WAVE 管理会话、配额、用量计数、账期快照及上报。定价、发票和收款由外部计费系统处理。
-
-**库开发者** · `tau_wave_vnet` 使用 FIN 解析数据包。`assign_addresses` 会保留仍符合条件的历史分配。`switch_table` 在发送方的账号范围内检查设备和子网权限，不同账号可以使用重叠地址。可选的 `tau_wave_peer` 适配器使用 PACE 和 [tauTIDE](https://github.com/tauCloud/tauTIDE) 的数据报接口。
-
-运行 `tauwave --help` 查看设备注册、VNet 命令、凭据生成和离线账本操作。为每个进程分别准备配置文件和状态目录。
-
-## 与 HTTP/3 网站共用 UDP 端口
-
-WAVE 可以同时处理 Hysteria 2 和 HTTP/3 的 QUIC 与 TLS 连接。EDGE 用专用的回环 HTTP 监听器提供公开网站。只有一个进程绑定公网 UDP 地址，EDGE 还可用相同端口号在 TCP 上提供 HTTPS。
-
-[双进程配置指南](docs/http3.zh-CN.md)说明监听设置、保留路径 `POST /auth`、请求头过滤和重载行为。
-
-## 构建与测试
-
-[源码教程](docs/BUILD.zh-CN.md)使用 Xmake 3、C++23 和 PACE 1.4.1 配方。配置好 FIN 与 TIDE 后，在相同终端运行完整测试。
+需要 `PATH` 中有 `tauwave`，没有的话先[从源码构建](docs/BUILD.zh-CN.md)。在仓库根目录启动一个本机代理：
 
 ```sh
-xmake build -a -y
-xmake test
+tauwave run -c examples/client.toml
 ```
 
-默认构建输出 `tauwave wave tide tun`。要内置原生隧道与 frp，请在配置命令中增加 `--tunnels=enabled --port_dir=../tauPORT`，功能列表会增加 `port`。客户端和服务端构建都包含 FIN，客户端只有显式配置后才打开 TUN 设备。WireGuard 可使用 FIN 的用户态协议栈在服务端出网。
+另开一个终端，通过它访问网页：
+
+```sh
+curl -x socks5h://127.0.0.1:1080 https://example.com/
+```
+
+这个入口没有密码，只能留在本机使用。接下来看[限制谁能访问什么](docs/tutorial/README.zh-CN.md)。
+
+## 文档
+
+| 要做的事 | 文档 | 示例配置 |
+|---|---|---|
+| 运行代理，限制设备能访问的地址 | [本机代理与访问规则](docs/tutorial/README.zh-CN.md) | [客户端](examples/client.toml) · [服务端](examples/server.toml) |
+| 部署 AnyTLS、VLESS 或 Hysteria 2 | 示例内有说明 | [AnyTLS](examples/server-anytls.toml) · [VLESS REALITY](examples/server-vless-reality.toml) · [Hysteria 2](examples/server-hysteria2.toml) |
+| 连接上面的服务端，或接管整机流量 | 示例内有说明 | [AnyTLS](examples/client-anytls.toml) · [VLESS](examples/client-vless.toml) · [Hysteria 2](examples/client-hysteria2.toml) · [TUN](examples/client-tun.toml) |
+| 按账号选择内网，或让设备互相访问 | [账号路由与设备组网](docs/NETWORKS.zh-CN.md) | [账号路由](examples/account-routing.toml) · [VPN 上游](examples/vpn-upstreams.toml) |
+| 用系统自带或标准客户端接入 VPN | [WireGuard](docs/WIREGUARD.zh-CN.md) · [IKEv2/IPsec](docs/IPSEC.zh-CN.md)（实验性） | [IKEv2](examples/ikev2.toml) |
+| 用链接给用户发放设备配置 | [设备注册与订阅](docs/ENROLLMENT.zh-CN.md) | [enrollment](examples/enrollment/) |
+| 两端都在 NAT 后面 | [Hysteria 2 Realms](docs/REALMS.zh-CN.md) · [设备直连接口](PEER.zh-CN.md) | |
+| 网站和代理共用端口 | [共用 UDP 端口](docs/http3.zh-CN.md) · [完整步骤](https://github.com/tauCloud/tauEDGE/blob/main/docs/tutorial/shared-port.zh-CN.md) | [site-wave](examples/site-wave.toml) |
+| 设置配额、上报用量、本机管理 | [账号同步](https://github.com/tauCloud/tauEDGE/blob/main/docs/CONTROL.md) · [管理接口](https://github.com/tauCloud/tauEDGE/blob/main/docs/MANAGEMENT.md) | [proxy-access](examples/proxy-access.toml) |
+
+示例里的密码、密钥和证书都是公开的，部署前必须更换。
+
+当前是 [0.1.0 Alpha 3](RELEASE_NOTES.md) 测试预览版，升级前请备份配置、设备记录、租约和用量数据。
+
+## 和其他项目的关系
+
+网站和公网转发由 [tauEDGE](https://github.com/tauCloud/tauEDGE) 负责，它可以站在 tauWAVE 前面分流。代理和 VPN 协议来自 [tauTIDE](https://github.com/tauCloud/tauTIDE)，IP 协议栈来自 [tauFIN](https://github.com/tauCloud/tauFIN)。构建时加上 `--tunnels=enabled --port_dir=../tauPORT`，可以把 [tauPORT](https://github.com/tauCloud/tauPORT) 的隧道一起编译进来。
+
+作为 C++ 库使用时，从[地址池](include/tau/wave/vnet/addressing.hpp)、[交换表](include/tau/wave/vnet/switch.hpp)和[直连路径](include/tau/wave/peer_path.hpp)开始。
 
 ## 许可
 
-适用 [AGPL-3.0-only](LICENSE) 或[单独商业许可](LICENSING.md)。最初的代码拆分自 [tauEDGE 的 bf26abe](https://github.com/tauCloud/tauEDGE/tree/bf26abeb8a3093207a5defbce70d31a6b39485a6)。早期发布的内容保留原有许可条款。
+[AGPL-3.0-only](LICENSE) 或[商业许可](LICENSING.md)。代码最初拆分自 [tauEDGE bf26abe](https://github.com/tauCloud/tauEDGE/tree/bf26abeb8a3093207a5defbce70d31a6b39485a6)，更早发布的内容沿用原有条款。
